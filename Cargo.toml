@@ -5,7 +5,7 @@ edition = "2024"
 
 [dependencies]
 tskit = { version = "~0.16" }
-popgen = { version = "0.1.0", git = "https://www.github.com/thorntonlab/popgen-oxide.git", features = ["tskit"] }
+popgen = { version = "0.1.0", git = "https://www.github.com/thorntonlab/popgen-oxide.git", branch = "multi_sample_set", features = ["tskit"] }
 clap = { version = "~4", features = ["derive"]}
 
 [[bin]]
