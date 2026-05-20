@@ -1,3 +1,4 @@
+use chrono::prelude::*;
 use clap::Parser;
 use popgen::stats::GlobalStatistic;
 
@@ -31,9 +32,16 @@ fn diversity(counts: &popgen::MultiSiteCounts) -> popgen::stats::GlobalPi {
 
 fn main() {
     let options = Options::parse();
+    let pre_load = Utc::now();
     let ts = read_treefile(&options.treefile);
+    let post_load = Utc::now();
+    println!("I/O time: {}", post_load - pre_load);
     summarize_treeseq(&ts);
+    let pre_counts = Utc::now();
     let counts = get_site_counts_from_treefile(&ts);
+    let post_counts = Utc::now();
     let diversity = diversity(&counts);
-    println!("{diversity:?}")
+    let post_div = Utc::now();
+    println!("Time to obtain site counts: {}", post_counts - pre_counts);
+    println!("{diversity:?} {}", post_div - post_counts);
 }
