@@ -1,0 +1,13 @@
+[package]
+name = "popgen-oxide-correctness"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+tskit = { version = "~0.16" }
+popgen = { version = "0.1.0", git = "https://www.github.com/thorntonlab/popgen-oxide.git", features = ["tskit"] }
+clap = { version = "~4", features = ["derive"]}
+
+[[bin]]
+name = "tskit"
+path = "src/tskit/main.rs"
