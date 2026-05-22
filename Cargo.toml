@@ -3,6 +3,10 @@ name = "popgen-oxide-correctness"
 version = "0.1.0"
 edition = "2024"
 
+[profile.release]
+lto = "fat"
+codegen-units=1
+
 [dependencies]
 tskit = { version = "~0.16" }
 popgen = { version = "0.1.0", git = "https://www.github.com/thorntonlab/popgen-oxide.git", branch = "multi_sample_set", features = ["tskit"] }
