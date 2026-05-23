@@ -1,1 +1,4 @@
 /target
+
+ALL*.gz
+*.gz.tbi
