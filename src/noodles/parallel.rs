@@ -4,15 +4,15 @@ use noodles::vcf::variant::record::samples::Sample;
 use noodles::vcf::variant::record::AlternateBases;
 use popgen::stats::{GlobalPi, GlobalStatistic};
 use popgen::MultiSiteCounts;
-use std::io::BufReader;
 use std::path::Path;
 
 fn main() {
     let path =
         Path::new("ALL.chr18.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz");
 
-    let mut vcf =
-        noodles::vcf::io::reader::Reader::new(BufReader::new(std::fs::File::open(path).unwrap()));
+    let mut vcf = noodles::vcf::io::reader::Builder::default()
+        .build_from_path(path)
+        .unwrap();
     let header = vcf.read_header().unwrap();
 
     let mut site_counts_from_record = Vec::<popgen::Count>::default();
