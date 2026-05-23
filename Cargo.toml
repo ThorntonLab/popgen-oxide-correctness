@@ -14,10 +14,19 @@ rust-htslib = "1.0.0"
 crossbeam-channel = "0.5.15"
 clap = { version = "~4", features = ["derive"] }
 chrono = { version = "0.4.44", features = ["now"] }
+noodles = { version = "0.110.0", features = ["bgzf", "core", "vcf"] }
 
 [[bin]]
 name = "tskit"
 path = "src/tskit/main.rs"
+
+[[bin]]
+name = "noodles_single"
+path = "src/noodles/single.rs"
+
+[[bin]]
+name = "noodles_parallel"
+path = "src/noodles/parallel.rs"
 
 [[bin]]
 name = "htslib_single"
