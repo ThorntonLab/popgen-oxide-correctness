@@ -767,6 +767,7 @@ checksum = "34e7ed524a472dbd0dc69cc7b63408f37552e48460028af44a3024f2eb77f036"
 dependencies = [
  "noodles-bgzf",
  "noodles-core",
+ "noodles-tabix",
  "noodles-vcf",
 ]
 
