@@ -3,3 +3,5 @@
 
 ALL*.gz
 *.gz.tbi
+
+*.prof
