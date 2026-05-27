@@ -1,8 +1,9 @@
+use popgen::stats::SiteComposable;
 use popgen::stats::{GlobalPi, GlobalStatistic};
-use popgen::{Count, MultiSiteCounts};
+use popgen::MultiSiteCounts;
 use rust_htslib::bcf::record::GenotypeAllele;
 use rust_htslib::bcf::{HeaderRecord, Read};
-use std::collections::{BTreeSet, HashMap};
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -13,14 +14,11 @@ struct Job {
     end: Option<u64>,
 }
 
-fn process_job(
-    reader: &mut rust_htslib::bcf::IndexedReader,
-    job: Job,
-) -> (u64, Vec<(Vec<Count>, usize)>) {
+fn process_job(reader: &mut rust_htslib::bcf::IndexedReader, job: Job) -> GlobalPi {
     reader.fetch(job.rid, job.start, job.end).unwrap();
 
     let mut site_counts_from_record = Vec::<popgen::Count>::default();
-    let mut ret = vec![];
+    let mut ret = GlobalPi::default();
 
     for result in reader.records() {
         let record = result.unwrap();
@@ -51,10 +49,14 @@ fn process_job(
             }
         }
 
-        ret.push((site_counts_from_record.clone(), total_alleles));
+        let mut counts = MultiSiteCounts::default();
+        counts
+            .add_site_from_counts(&site_counts_from_record, total_alleles)
+            .unwrap();
+        ret.try_add_site(counts.get(0).unwrap()).unwrap();
     }
 
-    (job.start, ret)
+    ret
 }
 
 fn main() {
@@ -94,7 +96,7 @@ fn main() {
             start,
             end: Some(end),
         })
-            .expect("still alive");
+        .expect("still alive");
         start = end;
     }
 
@@ -122,15 +124,10 @@ fn main() {
         h.join().expect("worker panicked");
     }
 
-    let mut chunks = BTreeSet::new();
+    let mut total = GlobalPi::default();
     for result in res_rx {
-        chunks.insert(result);
+        total.try_combine(&result).unwrap();
     }
 
-    let mut done = MultiSiteCounts::default();
-    for site in chunks.into_iter().flat_map(|(start, sites)| sites) {
-        done.add_site_from_counts(site.0, site.1 as i32).unwrap();
-    }
-
-    dbg!(GlobalPi::try_from_iter_sites(done.iter()));
+    dbg!(total);
 }
