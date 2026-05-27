@@ -128,9 +128,6 @@ fn main() {
             let rx = rx.clone();
             let res_tx = res_tx.clone();
             std::thread::spawn(move || {
-                let path = Arc::<Path>::from(Path::new(
-                    "ALL.chr18.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz",
-                ));
                 let index = noodles::tabix::fs::read(format!("{}.tbi", (*path).display())).unwrap();
 
                 let mut vcf = noodles::vcf::io::indexed_reader::Builder::default()
