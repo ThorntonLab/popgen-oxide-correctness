@@ -5,14 +5,34 @@ edition = "2024"
 
 [profile.release]
 lto = "fat"
-codegen-units=1
+codegen-units = 1
+debug = "full"
 
 [dependencies]
 tskit = { version = "~0.16" }
-popgen = { version = "0.1.0", git = "https://www.github.com/thorntonlab/popgen-oxide.git", branch = "multi_sample_set", features = ["tskit"] }
-clap = { version = "~4", features = ["derive"]}
+popgen = { version = "0.1.0", git = "https://www.github.com/thorntonlab/popgen-oxide.git", branch = "main", features = ["tskit"] }
+rust-htslib = "1.0.0"
+crossbeam-channel = "0.5.15"
+clap = { version = "~4", features = ["derive"] }
 chrono = { version = "0.4.44", features = ["now"] }
+noodles = { version = "0.110.0", features = ["bgzf", "core", "tabix", "vcf"] }
 
 [[bin]]
 name = "tskit"
 path = "src/tskit/main.rs"
+
+[[bin]]
+name = "noodles_single"
+path = "src/noodles/single.rs"
+
+[[bin]]
+name = "noodles_parallel"
+path = "src/noodles/parallel.rs"
+
+[[bin]]
+name = "htslib_single"
+path = "src/htslib/single.rs"
+
+[[bin]]
+name = "htslib_parallel"
+path = "src/htslib/parallel.rs"
