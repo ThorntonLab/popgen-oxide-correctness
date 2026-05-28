@@ -10,7 +10,7 @@ debug = "full"
 
 [dependencies]
 tskit = { version = "~0.16" }
-popgen = { version = "0.1.0", git = "https://www.github.com/thorntonlab/popgen-oxide.git", branch = "multi_sample_set", features = ["tskit"] }
+popgen = { version = "0.1.0", git = "https://www.github.com/thorntonlab/popgen-oxide.git", branch = "main", features = ["tskit"] }
 rust-htslib = "1.0.0"
 crossbeam-channel = "0.5.15"
 clap = { version = "~4", features = ["derive"] }
