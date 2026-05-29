@@ -1,7 +1,7 @@
 use popgen::stats::SiteComposable;
 use popgen::stats::{GlobalPi, GlobalStatistic};
 use popgen::SiteCounts;
-use rust_htslib::bcf::record::GenotypeAllele;
+use rust_htslib::bcf::record::{Buffer, GenotypeAllele};
 use rust_htslib::bcf::{HeaderRecord, Read};
 use std::collections::HashMap;
 use std::path::Path;
@@ -18,6 +18,7 @@ fn process_job(reader: &mut rust_htslib::bcf::IndexedReader, job: Job) -> Global
     reader.fetch(job.rid, job.start, job.end).unwrap();
 
     let mut site_counts_from_record = Vec::<popgen::Count>::default();
+    let mut gt_buf = Buffer::new();
     let mut ret = GlobalPi::default();
 
     for result in reader.records() {
@@ -33,7 +34,7 @@ fn process_job(reader: &mut rust_htslib::bcf::IndexedReader, job: Job) -> Global
             site_counts_from_record.fill(0);
         }
 
-        let gts = record.genotypes().expect("Error reading genotypes");
+        let gts = record.genotypes_shared_buffer(&mut gt_buf).expect("Error reading genotypes");
 
         // number of sample in the vcf
         let sample_count = usize::try_from(record.sample_count()).unwrap();
