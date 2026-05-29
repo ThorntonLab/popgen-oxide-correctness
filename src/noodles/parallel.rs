@@ -5,7 +5,7 @@ use noodles::vcf::variant::record::samples::Sample;
 use noodles::vcf::variant::record::AlternateBases;
 use noodles::vcf::Header;
 use popgen::stats::{GlobalPi, GlobalStatistic, SiteComposable};
-use popgen::MultiSiteCounts;
+use popgen::SiteCounts;
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
@@ -71,11 +71,8 @@ where
             };
         }
 
-        let mut counts = MultiSiteCounts::default();
-        counts
-            .add_site_from_counts(&site_counts_from_record, total_alleles)
+        ret.try_add_site(SiteCounts::try_new(&site_counts_from_record, total_alleles).unwrap())
             .unwrap();
-        ret.try_add_site(counts.get(0).unwrap()).unwrap();
     }
 
     ret

@@ -1,6 +1,6 @@
 use popgen::stats::SiteComposable;
 use popgen::stats::{GlobalPi, GlobalStatistic};
-use popgen::MultiSiteCounts;
+use popgen::SiteCounts;
 use rust_htslib::bcf::record::GenotypeAllele;
 use rust_htslib::bcf::{HeaderRecord, Read};
 use std::collections::HashMap;
@@ -49,11 +49,8 @@ fn process_job(reader: &mut rust_htslib::bcf::IndexedReader, job: Job) -> Global
             }
         }
 
-        let mut counts = MultiSiteCounts::default();
-        counts
-            .add_site_from_counts(&site_counts_from_record, total_alleles)
+        ret.try_add_site(SiteCounts::try_new(&site_counts_from_record, total_alleles).unwrap())
             .unwrap();
-        ret.try_add_site(counts.get(0).unwrap()).unwrap();
     }
 
     ret
