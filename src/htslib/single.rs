@@ -1,6 +1,8 @@
+use popgen::stats::{GlobalPi, GlobalStatistic};
 use rust_htslib::bcf::record::GenotypeAllele;
 use rust_htslib::bcf::Read;
-use popgen::stats::{GlobalPi, GlobalStatistic};
+use rust_htslib::htslib;
+use std::{ptr, slice};
 
 fn main() {
     let mut bcf = rust_htslib::bcf::IndexedReader::from_path(
@@ -9,6 +11,7 @@ fn main() {
         .expect("Error opening file.");
 
     let mut counts = popgen::MultiSiteCounts::default();
+    let mut gt_buf = (ptr::null_mut(), 0);
     let mut site_counts_from_record = Vec::<popgen::Count>::default();
 
     for record_result in bcf.records() {
@@ -23,24 +26,45 @@ fn main() {
             site_counts_from_record.fill(0);
         }
 
-        let gts = record.genotypes().expect("Error reading genotypes");
+        let n = {
+            let format_values = unsafe {
+                htslib::bcf_get_format_values(
+                    record.header().as_ptr(),
+                    record.inner,
+                    c"GT".as_ptr(),
+                    &mut gt_buf.0,
+                    &mut gt_buf.1,
+                    htslib::BCF_HT_INT as i32,
+                )
+            };
+            match format_values {
+                -1 | -2 => panic!("err"),
+                -3 => panic!("empty"),
+                ret => ret,
+            }
+        };
 
-        // number of sample in the vcf
-        let sample_count = usize::try_from(record.sample_count()).unwrap();
+        let fmt_inner =
+            unsafe { htslib::bcf_get_fmt(record.header().as_ptr(), record.inner, c"GT".as_ptr()) };
+
+        let it = unsafe { slice::from_raw_parts(gt_buf.0.cast_const().cast::<i32>(), n as usize) }
+            .chunks(unsafe { fmt_inner.as_ref_unchecked().n as usize })
+            .map(|s| s.split(|v| *v == i32::MIN + 1).next().unwrap());
+
         let mut total_alleles = 0;
-        for sample_index in 0..sample_count {
-            // for each sample
-            for gta in gts.get(sample_index).iter() {
+        for sample in it {
+            for allele in sample {
+                let gta = GenotypeAllele::from(*allele);
                 // Filter out missing genotypes
                 if let GenotypeAllele::Phased(ind) | GenotypeAllele::Unphased(ind) = gta {
-                    site_counts_from_record[*ind as usize] += 1;
+                    site_counts_from_record[ind as usize] += 1;
                 }
                 total_alleles += 1;
             }
         }
+
         counts
-            .add_site_from_counts(site_counts_from_record.as_slice(), total_alleles)
-            .unwrap();
+            .add_site_from_counts(site_counts_from_record.as_slice(), total_alleles);
     }
 
     dbg!(GlobalPi::try_from_iter_sites(counts.iter()));
