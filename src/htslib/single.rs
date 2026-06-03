@@ -73,7 +73,9 @@ fn main() {
             }
         }
 
-        counts.add_site_from_counts(site_counts_from_record.as_slice(), total_alleles);
+        counts
+            .add_site_from_counts(site_counts_from_record.as_slice(), total_alleles)
+            .unwrap();
     }
 
     println!(
