@@ -1,10 +1,19 @@
+use clap::Parser;
+use popgen::stats::{GlobalPi, GlobalStatistic};
 use rust_htslib::bcf::record::GenotypeAllele;
 use rust_htslib::bcf::Read;
-use popgen::stats::{GlobalPi, GlobalStatistic};
+use std::path::PathBuf;
+
+#[derive(Parser)]
+#[command(version, about, long_about = None)]
+struct Options {
+    vcf: PathBuf,
+}
 
 fn main() {
+    let options = Options::parse();
     let mut bcf = rust_htslib::bcf::IndexedReader::from_path(
-        "ALL.chr18.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz",
+        options.vcf,
     )
         .expect("Error opening file.");
 

@@ -1,3 +1,4 @@
+use clap::Parser;
 use noodles::core::{Position, Region};
 use noodles::vcf::variant::record::samples::keys::key;
 use noodles::vcf::variant::record::samples::series::Value;
@@ -7,7 +8,7 @@ use noodles::vcf::Header;
 use popgen::stats::{GlobalPi, GlobalStatistic, SiteComposable};
 use popgen::SiteCounts;
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 #[derive(Debug)]
@@ -78,12 +79,26 @@ where
     ret
 }
 
-fn main() {
-    let path = Arc::<Path>::from(Path::new(
-        "ALL.chr18.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz",
-    ));
-    let index = noodles::tabix::fs::read(format!("{}.tbi", (*path).display())).unwrap();
+#[derive(Parser)]
+#[command(version, about, long_about = None)]
+struct Options {
+    vcf: PathBuf,
+}
 
+fn main() {
+    let options = Options::parse();
+
+    let fname = options.vcf.file_name().unwrap().to_string_lossy();
+    let chr_no = fname
+        .strip_prefix("ALL.chr")
+        .unwrap()
+        .strip_suffix(".phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz")
+        .unwrap()
+        .to_owned();
+
+    let path = Arc::<Path>::from(options.vcf);
+
+    let index = noodles::tabix::fs::read(format!("{}.tbi", (*path).display())).unwrap();
     let mut vcf = noodles::vcf::io::indexed_reader::Builder::default()
         .set_index(index)
         .build_from_path(&path)
@@ -111,7 +126,7 @@ fn main() {
         let end = (start + batch_size).min(contig_len + 1);
         tx.send(Job {
             header: header.clone(),
-            contig: "18".to_string(),
+            contig: chr_no.clone(),
             start,
             end: Some(end),
         })

@@ -1,3 +1,4 @@
+use clap::Parser;
 use popgen::stats::SiteComposable;
 use popgen::stats::{GlobalPi, GlobalStatistic};
 use popgen::SiteCounts;
@@ -5,7 +6,7 @@ use rust_htslib::bcf::record::GenotypeAllele;
 use rust_htslib::bcf::{HeaderRecord, Read};
 use rust_htslib::htslib;
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::{ptr, slice};
 
@@ -80,10 +81,28 @@ fn process_job(reader: &mut rust_htslib::bcf::IndexedReader, job: Job) -> Global
     ret
 }
 
+#[derive(Parser)]
+#[command(version, about, long_about = None)]
+struct Options {
+    vcf: PathBuf,
+}
+
 fn main() {
-    let path = Arc::from(Path::new(
-        "ALL.chr18.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz",
-    ));
+    let options = Options::parse();
+
+    let fname = options
+        .vcf
+        .file_name()
+        .unwrap()
+        .to_string_lossy();
+    let chr_no = fname
+        .strip_prefix("ALL.chr")
+        .unwrap()
+        .strip_suffix(".phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz")
+        .unwrap().to_owned();
+
+    let path = Arc::from(options.vcf);
+
     let bcf = rust_htslib::bcf::IndexedReader::from_path(&path).expect("Error opening file.");
     let header = bcf.header().clone();
 
@@ -109,7 +128,7 @@ fn main() {
     let (res_tx, res_rx) = crossbeam_channel::unbounded();
 
     let mut start = 0u64;
-    let (rid, contig_len) = contig_lengths["18"];
+    let (rid, contig_len) = contig_lengths[&chr_no];
     while start < contig_len {
         let end = (start + batch_size).min(contig_len);
         tx.send(Job {

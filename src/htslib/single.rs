@@ -1,14 +1,21 @@
+use clap::Parser;
 use popgen::stats::{GlobalPi, GlobalStatistic};
-use rust_htslib::bcf::record::GenotypeAllele;
 use rust_htslib::bcf::Read;
+use rust_htslib::bcf::record::GenotypeAllele;
 use rust_htslib::htslib;
+use std::path::PathBuf;
 use std::{ptr, slice};
 
+#[derive(Parser)]
+#[command(version, about, long_about = None)]
+struct Options {
+    vcf: PathBuf,
+}
+
 fn main() {
-    let mut bcf = rust_htslib::bcf::IndexedReader::from_path(
-        "ALL.chr18.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz",
-    )
-        .expect("Error opening file.");
+    let options = Options::parse();
+    let mut bcf =
+        rust_htslib::bcf::IndexedReader::from_path(options.vcf).expect("Error opening file.");
 
     let mut counts = popgen::MultiSiteCounts::default();
     let mut gt_buf = (ptr::null_mut(), 0);
@@ -63,8 +70,7 @@ fn main() {
             }
         }
 
-        counts
-            .add_site_from_counts(site_counts_from_record.as_slice(), total_alleles);
+        counts.add_site_from_counts(site_counts_from_record.as_slice(), total_alleles);
     }
 
     dbg!(GlobalPi::try_from_iter_sites(counts.iter()));
