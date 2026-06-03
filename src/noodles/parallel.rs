@@ -10,6 +10,7 @@ use popgen::SiteCounts;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::SystemTime;
 
 #[derive(Debug)]
 struct Job {
@@ -87,6 +88,7 @@ struct Options {
 
 fn main() {
     let options = Options::parse();
+    let time = SystemTime::now();
 
     let fname = options.vcf.file_name().unwrap().to_string_lossy();
     let chr_no = fname
@@ -168,5 +170,11 @@ fn main() {
         total.try_combine(&result).unwrap();
     }
 
-    dbg!(total);
+    println!(
+        "{} {} {:?} in {}",
+        env!("CARGO_BIN_NAME"),
+        path.display(),
+        total,
+        time.elapsed().unwrap().as_secs()
+    );
 }

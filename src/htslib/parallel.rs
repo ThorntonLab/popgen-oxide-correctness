@@ -8,6 +8,7 @@ use rust_htslib::htslib;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::SystemTime;
 use std::{ptr, slice};
 
 #[derive(Debug)]
@@ -89,17 +90,15 @@ struct Options {
 
 fn main() {
     let options = Options::parse();
+    let time = SystemTime::now();
 
-    let fname = options
-        .vcf
-        .file_name()
-        .unwrap()
-        .to_string_lossy();
+    let fname = options.vcf.file_name().unwrap().to_string_lossy();
     let chr_no = fname
         .strip_prefix("ALL.chr")
         .unwrap()
         .strip_suffix(".phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz")
-        .unwrap().to_owned();
+        .unwrap()
+        .to_owned();
 
     let path = Arc::from(options.vcf);
 
@@ -169,5 +168,11 @@ fn main() {
         total.try_combine(&result).unwrap();
     }
 
-    dbg!(total);
+    println!(
+        "{} {} {:?} in {}",
+        env!("CARGO_BIN_NAME"),
+        path.display(),
+        total,
+        time.elapsed().unwrap().as_secs()
+    );
 }

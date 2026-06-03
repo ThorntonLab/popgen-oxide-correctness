@@ -1,9 +1,10 @@
 use clap::Parser;
 use popgen::stats::{GlobalPi, GlobalStatistic};
-use rust_htslib::bcf::Read;
 use rust_htslib::bcf::record::GenotypeAllele;
+use rust_htslib::bcf::Read;
 use rust_htslib::htslib;
 use std::path::PathBuf;
+use std::time::SystemTime;
 use std::{ptr, slice};
 
 #[derive(Parser)]
@@ -14,8 +15,10 @@ struct Options {
 
 fn main() {
     let options = Options::parse();
+    let time = SystemTime::now();
+
     let mut bcf =
-        rust_htslib::bcf::IndexedReader::from_path(options.vcf).expect("Error opening file.");
+        rust_htslib::bcf::IndexedReader::from_path(&options.vcf).expect("Error opening file.");
 
     let mut counts = popgen::MultiSiteCounts::default();
     let mut gt_buf = (ptr::null_mut(), 0);
@@ -73,5 +76,11 @@ fn main() {
         counts.add_site_from_counts(site_counts_from_record.as_slice(), total_alleles);
     }
 
-    dbg!(GlobalPi::try_from_iter_sites(counts.iter()));
+    println!(
+        "{} {} {:?} in {}",
+        env!("CARGO_BIN_NAME"),
+        options.vcf.display(),
+        GlobalPi::try_from_iter_sites(counts.iter()),
+        time.elapsed().unwrap().as_secs()
+    );
 }
