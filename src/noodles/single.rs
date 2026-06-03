@@ -15,10 +15,8 @@ fn main() {
     let options = Options::parse();
     let time = SystemTime::now();
 
-    let mut bcf = rust_htslib::bcf::IndexedReader::from_path(
-        &options.vcf,
-    )
-        .expect("Error opening file.");
+    let mut bcf =
+        rust_htslib::bcf::IndexedReader::from_path(&options.vcf).expect("Error opening file.");
 
     let mut counts = popgen::MultiSiteCounts::default();
     let mut site_counts_from_record = Vec::<popgen::Count>::default();
@@ -51,7 +49,10 @@ fn main() {
             }
         }
         counts
-            .add_site_from_counts(site_counts_from_record.as_slice(), total_alleles)
+            .add_site_from_counts(
+                &site_counts_from_record.as_slice()[..record.allele_count() as usize],
+                total_alleles,
+            )
             .unwrap();
     }
 

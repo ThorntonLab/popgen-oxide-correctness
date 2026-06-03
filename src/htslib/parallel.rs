@@ -75,7 +75,7 @@ fn process_job(reader: &mut rust_htslib::bcf::IndexedReader, job: Job) -> Global
             }
         }
 
-        ret.try_add_site(SiteCounts::try_new(&site_counts_from_record, total_alleles).unwrap())
+        ret.try_add_site(SiteCounts::try_new(&site_counts_from_record[..record.allele_count() as usize], total_alleles).unwrap())
             .unwrap();
     }
 

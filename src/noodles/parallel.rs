@@ -73,7 +73,7 @@ where
             };
         }
 
-        ret.try_add_site(SiteCounts::try_new(&site_counts_from_record, total_alleles).unwrap())
+        ret.try_add_site(SiteCounts::try_new(&site_counts_from_record[..record.alternate_bases().len() + 1], total_alleles).unwrap())
             .unwrap();
     }
 
