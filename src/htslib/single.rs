@@ -81,6 +81,6 @@ fn main() {
         env!("CARGO_BIN_NAME"),
         options.vcf.display(),
         GlobalPi::try_from_iter_sites(counts.iter()),
-        time.elapsed().unwrap().as_secs()
+        time.elapsed().unwrap().as_millis()
     );
 }

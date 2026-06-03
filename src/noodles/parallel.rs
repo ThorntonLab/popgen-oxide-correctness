@@ -175,6 +175,6 @@ fn main() {
         env!("CARGO_BIN_NAME"),
         path.display(),
         total,
-        time.elapsed().unwrap().as_secs()
+        time.elapsed().unwrap().as_millis()
     );
 }
