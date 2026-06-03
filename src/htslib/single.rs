@@ -74,7 +74,7 @@ fn main() {
         }
 
         counts
-            .add_site_from_counts(&site_counts_from_record.as_slice()[..record.allele_count() as usize], total_alleles)
+            .add_site_from_counts(&site_counts_from_record.as_slice()[..num_alleles], total_alleles)
             .unwrap();
     }
 
