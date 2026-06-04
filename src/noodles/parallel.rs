@@ -171,7 +171,7 @@ fn main() {
     }
 
     println!(
-        "{} {} {:?} in {}",
+        "{},{},{:?},{}",
         env!("CARGO_BIN_NAME"),
         path.display(),
         total,

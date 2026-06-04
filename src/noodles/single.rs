@@ -57,7 +57,7 @@ fn main() {
     }
 
     println!(
-        "{} {} {:?} in {}",
+        "{},{},{:?},{}",
         env!("CARGO_BIN_NAME"),
         options.vcf.display(),
         GlobalPi::try_from_iter_sites(counts.iter()),
