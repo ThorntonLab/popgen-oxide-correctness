@@ -102,7 +102,7 @@ fn main() {
 
     let index = noodles::tabix::fs::read(format!("{}.tbi", (*path).display())).unwrap();
     let mut vcf = noodles::vcf::io::indexed_reader::Builder::default()
-        .set_index(index)
+        .set_index(index.clone())
         .build_from_path(&path)
         .unwrap();
     let header = Arc::new(vcf.read_header().unwrap());
@@ -139,11 +139,11 @@ fn main() {
     let handles = (0..n_workers)
         .map(|_| {
             let path = path.clone();
+            let index = index.clone();
             let rx = rx.clone();
             let res_tx = res_tx.clone();
-            std::thread::spawn(move || {
-                let index = noodles::tabix::fs::read(format!("{}.tbi", (*path).display())).unwrap();
 
+            std::thread::spawn(move || {
                 let mut vcf = noodles::vcf::io::indexed_reader::Builder::default()
                     .set_index(index)
                     .build_from_path(&path)
