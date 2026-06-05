@@ -1,5 +1,6 @@
 use clap::Parser;
 use popgen::stats::{GlobalPi, GlobalStatistic};
+use popgen::SiteCounts;
 use rust_htslib::bcf::record::GenotypeAllele;
 use rust_htslib::bcf::Read;
 use std::path::PathBuf;
@@ -18,8 +19,9 @@ fn main() {
     let mut bcf =
         rust_htslib::bcf::IndexedReader::from_path(&options.vcf).expect("Error opening file.");
 
-    let mut counts = popgen::MultiSiteCounts::default();
     let mut site_counts_from_record = Vec::<popgen::Count>::default();
+
+    let mut total = GlobalPi::default();
 
     for record_result in bcf.records() {
         let record = record_result.unwrap();
@@ -48,10 +50,11 @@ fn main() {
                 total_alleles += 1;
             }
         }
-        counts
-            .add_site_from_counts(
-                &site_counts_from_record.as_slice()[..num_alleles],
-                total_alleles,
+
+        total
+            .try_add_site(
+                SiteCounts::try_new(&site_counts_from_record[..num_alleles], total_alleles)
+                    .unwrap(),
             )
             .unwrap();
     }
@@ -60,7 +63,7 @@ fn main() {
         "{},{},{:?},{}",
         env!("CARGO_BIN_NAME"),
         options.vcf.display(),
-        GlobalPi::try_from_iter_sites(counts.iter()),
+        total,
         time.elapsed().unwrap().as_millis()
     );
 }
