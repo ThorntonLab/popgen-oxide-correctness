@@ -6,3 +6,4 @@ ALL*.gz
 
 *.prof
 profile*.pdf
+genomes/
