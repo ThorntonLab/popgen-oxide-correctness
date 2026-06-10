@@ -20,6 +20,9 @@ struct Job {
     end: Option<usize>,
 }
 
+// todo: we are drastically undercounting pi
+// compare num sites per chunk with noodles or do chunking in singlethreaded, something is wrong
+
 fn process_job<R>(reader: &mut noodles::vcf::io::IndexedReader<R>, job: Job) -> GlobalPi
 where
     R: noodles::bgzf::io::Seek + noodles::bgzf::io::BufRead,
