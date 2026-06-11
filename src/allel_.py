@@ -8,7 +8,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("path", type=pathlib.Path)
 args = parser.parse_args()
 
-chr = args.path.parts[-1].lstrip("ALL.chr").rstrip(".phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz.tbi")
+chr = args.path.parts[-1].removeprefix("ALL.chr").removesuffix(".phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz.tbi")
 
 times = [time.monotonic()]
 
