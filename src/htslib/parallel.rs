@@ -1,6 +1,6 @@
 use clap::Parser;
-use popgen::stats::SiteComposable;
-use popgen::stats::{GlobalPi, GlobalStatistic};
+use popgen::stats::GlobalStatistic;
+use popgen::stats::{GlobalPi, SiteComposable};
 use popgen::SiteCounts;
 use rust_htslib::bcf::record::GenotypeAllele;
 use rust_htslib::bcf::{HeaderRecord, Read};
@@ -18,12 +18,12 @@ struct Job {
     end: Option<u64>,
 }
 
-fn process_job(reader: &mut rust_htslib::bcf::IndexedReader, job: Job) -> GlobalPi {
+fn process_job<Stat>(reader: &mut rust_htslib::bcf::IndexedReader, job: Job) -> Stat where Stat: Default + GlobalStatistic {
     reader.fetch(job.rid, job.start, job.end).unwrap();
 
     let mut site_counts_from_record = Vec::<popgen::Count>::default();
     let mut gt_buf = (ptr::null_mut(), 0);
-    let mut ret = GlobalPi::default();
+    let mut ret = Stat::default();
 
     for result in reader.records() {
         let record = result.unwrap();

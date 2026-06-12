@@ -23,9 +23,10 @@ struct Job {
 // todo: we are drastically undercounting pi
 // compare num sites per chunk with noodles or do chunking in singlethreaded, something is wrong
 
-fn process_job<R>(reader: &mut noodles::vcf::io::IndexedReader<R>, job: Job) -> GlobalPi
+fn process_job<R, Stat>(reader: &mut noodles::vcf::io::IndexedReader<R>, job: Job) -> Stat
 where
     R: noodles::bgzf::io::Seek + noodles::bgzf::io::BufRead,
+    Stat: Default + GlobalStatistic,
 {
     let region = Region::new(
         job.contig.clone(),
@@ -35,7 +36,7 @@ where
     let query = reader.query(&job.header, &region).unwrap();
 
     let mut site_counts_from_record = Vec::<popgen::Count>::default();
-    let mut ret = GlobalPi::default();
+    let mut ret = Stat::default();
 
     let ploidy = 2;
 
@@ -76,8 +77,10 @@ where
             };
         }
 
-        ret.try_add_site(SiteCounts::try_new(&site_counts_from_record[..num_alleles], total_alleles).unwrap())
-            .unwrap();
+        ret.try_add_site(
+            SiteCounts::try_new(&site_counts_from_record[..num_alleles], total_alleles).unwrap(),
+        )
+        .unwrap();
     }
 
     ret
