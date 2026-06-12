@@ -129,7 +129,7 @@ fn main() {
     let (res_tx, res_rx) = crossbeam_channel::unbounded();
 
     let mut start = 1;
-    let contig_len = contig_lengths["18"];
+    let contig_len = contig_lengths[&chr_no];
     while start <= contig_len {
         let end = (start + batch_size).min(contig_len + 1);
         tx.send(Job {
