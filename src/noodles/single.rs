@@ -5,7 +5,6 @@ use noodles::vcf::variant::record::samples::Sample;
 use noodles::vcf::variant::record::AlternateBases;
 use popgen::stats::{GlobalPi, GlobalStatistic};
 use popgen::SiteCounts;
-use rust_htslib::bcf::Read;
 use std::path::PathBuf;
 use std::time::SystemTime;
 
