@@ -171,7 +171,7 @@ fn main() {
     println!(
         "{},{},{:?},{}",
         env!("CARGO_BIN_NAME"),
-        path.display(),
+        chr_no,
         total,
         time.elapsed().unwrap().as_millis()
     );
