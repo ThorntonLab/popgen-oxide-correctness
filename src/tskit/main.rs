@@ -14,11 +14,11 @@ fn read_treefile(treefile: &str) -> tskit::TreeSequence {
 }
 
 fn summarize_treeseq(ts: &tskit::TreeSequence) {
-    println!("Summary of tree sequence:");
-    println!("\t{} trees", ts.num_trees());
-    println!("\t{} samples", ts.num_samples());
-    println!("\t{} sites", ts.sites().num_rows());
-    println!("\t{} mutations", ts.mutations().num_rows());
+    println!("sequence_length {}", ts.tables().sequence_length());
+    println!("num_trees {}", ts.num_trees());
+    println!("num_samples {}", ts.num_samples());
+    println!("num_sites {}", ts.sites().num_rows());
+    println!("num_mutations {}", ts.mutations().num_rows());
 }
 
 fn get_site_counts_from_treefile(ts: &tskit::TreeSequence) -> popgen::MultiSiteCounts {
@@ -35,13 +35,17 @@ fn main() {
     let pre_load = Utc::now();
     let ts = read_treefile(&options.treefile);
     let post_load = Utc::now();
-    println!("I/O time: {}", post_load - pre_load);
+    let load_time = (post_load - pre_load).as_seconds_f64();
     summarize_treeseq(&ts);
     let pre_counts = Utc::now();
     let counts = get_site_counts_from_treefile(&ts);
     let post_counts = Utc::now();
     let diversity = diversity(&counts);
     let post_div = Utc::now();
-    println!("Time to obtain site counts: {}", post_counts - pre_counts);
-    println!("{diversity:?} {}", post_div - post_counts);
+    let count_time = (post_counts - pre_counts).as_seconds_f64();
+    let diversity_time = (post_div - post_counts).as_seconds_f64();
+    println!("load_time {load_time}");
+    println!("count_time {count_time}");
+    println!("diversity_time {diversity_time}");
+    println!("diversity {}", diversity.as_raw());
 }
