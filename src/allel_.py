@@ -16,7 +16,7 @@ args = parser.parse_args()
 
 chr = args.path.parts[-1].removeprefix("ALL.chr").removesuffix(".phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz")
 
-times = [time.monotonic()]
+times = [time.monotonic() * 1000]
 
 fields, samples, headers, chunks = allel.iter_vcf_chunks(str(args.path), fields=["calldata/GT"])
 pi = 0
@@ -25,6 +25,6 @@ for chunk in chunks:
     ac = gt.count_alleles()
     pi += allel.mean_pairwise_difference(ac).sum()
 
-times.append(time.monotonic())
+times.append(time.monotonic() * 1000)
 
 print("allel_", chr, pi, times[1] - times[0], sep=",")
