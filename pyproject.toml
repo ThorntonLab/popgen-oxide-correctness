@@ -11,6 +11,11 @@ dependencies = [
     "setuptools<82",
     "sgkit[vcf]>=0.8.0",
     "xarray>=2025.3.0",
+    "fwdpy11",
+    "msprime",
+    "matplotlib",
+    "seaborn",
+    "tszip"
 ]
 
 [tool.uv]
