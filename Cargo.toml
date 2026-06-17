@@ -16,6 +16,7 @@ crossbeam-channel = "0.5.15"
 clap = { version = "~4", features = ["derive"] }
 chrono = { version = "0.4.44", features = ["now"] }
 noodles = { version = "0.110.0", features = ["bgzf", "core", "tabix", "vcf"] }
+zarrs = "0.23.13"
 
 [[bin]]
 name = "tskit"
@@ -36,3 +37,7 @@ path = "src/htslib/single.rs"
 [[bin]]
 name = "htslib_parallel"
 path = "src/htslib/parallel.rs"
+
+[[bin]]
+name = "from_zarr"
+path = "src/from_zarr.rs"
