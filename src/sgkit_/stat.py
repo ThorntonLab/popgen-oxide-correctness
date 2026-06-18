@@ -29,4 +29,4 @@ times.append(time.monotonic() * 1000)
 pi = sg.diversity(ds)["stat_diversity"].values.sum()
 times.append(time.monotonic() * 1000)
 
-print("sgkit_", chr, pi, *times, sep=",")
+print("sgkit_", chr, f"GlobalPi({pi})", *times, sep=",")
