@@ -35,7 +35,7 @@ def plot_count_plus_diversity_time(raw_data, ofile):
     subset.rename(
         columns={"software": "Software", "num_samples": "no. sample genomes"}, inplace=True)
     sns_plot = sns.lineplot(subset, hue="Software", x="sequence_length",
-                            y="value", style="no. sample genomes", markers=True, linewidth=3, markersize=10)
+                            y="value", style="no. sample genomes", markers=True, dashes=False, linewidth=3, markersize=10)
     sns_plot.set(xscale="log")
     sns_plot.set(ylabel="Calculation time (seconds)")
     sns_plot.set(xlabel="Genome length (bp)")
