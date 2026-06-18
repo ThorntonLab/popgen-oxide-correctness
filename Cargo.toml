@@ -28,6 +28,10 @@ name = "tskit"
 path = "src/tskit/main.rs"
 
 [[bin]]
+name = "tskit_fstats"
+path = "src/tskit/tskit_fstats.rs"
+
+[[bin]]
 name = "noodles_single"
 path = "src/noodles/single.rs"
 
