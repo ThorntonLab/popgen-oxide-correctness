@@ -9,7 +9,6 @@ os.environ["OMP_NUM_THREADS"] = "1"
 os.environ["NUMEXPR_NUM_THREADS"] = "1"
 
 import sgkit as sg
-import bio2zarr.vcf as v2z
 import xarray as xr
 import numpy as np
 
