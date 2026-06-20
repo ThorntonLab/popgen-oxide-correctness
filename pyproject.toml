@@ -15,7 +15,8 @@ dependencies = [
     "msprime",
     "matplotlib",
     "seaborn",
-    "tszip"
+    "tszip",
+    "polars>=1.41.2",
 ]
 
 [tool.uv]
