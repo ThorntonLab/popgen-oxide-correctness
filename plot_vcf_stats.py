@@ -32,15 +32,24 @@ sns.set_palette("Set2_r", 2)
 
 def plot_count_plus_diversity_time(raw_data, ofile):
     renames = pl.DataFrame({"program": ["allel_", "noodles_single", "htslib_single", "sgkit_", "from_zarr"],
-                            "program_new": ["scikit-allel", "noodles (Rust)", "htslib-rust", "sgkit", "Zarr-based (Rust)"]})
-    sub = raw_data.filter(pl.col("program").is_in(["noodles_parallel", "htslib_parallel"]).not_()).join(renames, on="program")
+                            "program_new": ["scikit-allel", "noodles (Rust)", "htslib-rust", "sgkit", "Zarr-based (Rust)"],
+                            "legend_order": [0, 1, 2, 3, 4]}
+                           )
+    sub = raw_data.filter(
+        pl.col("program").is_in(["noodles_parallel", "htslib_parallel"]).not_()
+    ).join(
+        renames, on="program"
+    ).with_columns(
+        (pl.col("time_ms") / 1000).alias("time_sec")
+    ).sort(pl.col("legend_order"))
 
     sns_plot = sns.lineplot(sub, hue="program_new", x="n_sites",
-                            y="time_ms", style="program_new", markers=True, dashes=False, linewidth=3,
+                            y="time_sec", style="program_new", markers=True, dashes=False, linewidth=3,
                             markersize=10)
 
+    sns_plot.legend(title="Program")
     sns_plot.set(xscale="log")
-    sns_plot.set(ylabel="Calculation time (ms)")
+    sns_plot.set(ylabel="Calculation time (seconds)")
     sns_plot.set(xlabel="Number of sites")
     plt.savefig(ofile)
     plt.clf()
