@@ -34,7 +34,7 @@ for file in genomes/*.vcf.gz; do
 done
 
 for file in genomes/*.zarr; do
-  ./target/release/from_zarr $file >> data/timimg.csv
+  ./target/release/from_zarr $file >> data/timing.csv
   uv run src/sgkit_/stat.py $file >> data/timing.csv
 done
 
