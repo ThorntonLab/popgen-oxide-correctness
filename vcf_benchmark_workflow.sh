@@ -31,8 +31,11 @@ for file in genomes/*.vcf.gz; do
   if [ ! -d "${file}.zarr" ]; then
     uv run src/sgkit_/to_zarr.py
   fi
+done
+
+for file in genomes/*.zarr; do
   ./target/release/from_zarr $file >> data/timimg.csv
-  uv run src/sgkit_/stat.py >> data/timing.csv
+  uv run src/sgkit_/stat.py $file >> data/timing.csv
 done
 
 uv run plot_vcf_stats.py
