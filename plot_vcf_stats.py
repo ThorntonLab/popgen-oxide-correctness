@@ -10,7 +10,7 @@ df = pl.read_csv("data/timing.csv", has_header=False, new_columns=["program", "c
 df = df.with_columns(
     pl.col("stat").std().over(pl.col("chr")).alias("stat_std"),
     pl.col("stat").mean().over(pl.col("chr")).alias("stat_mean")
-).join(pl.read_csv("data/n_sites.csv"), on="chr")
+).join(pl.read_csv("data/basic_info.csv", has_header=False, new_columns=["chr", "n_sites", "n_variants"]), on="chr")
 
 print(df)
 
@@ -43,7 +43,7 @@ def plot_count_plus_diversity_time(raw_data, ofile):
         (pl.col("time_ms") / 1000).alias("time_sec")
     ).sort(pl.col("legend_order"))
 
-    sns_plot = sns.lineplot(sub, hue="program_new", x="n_sites",
+    sns_plot = sns.lineplot(sub, hue="program_new", x="n_variants",
                             y="time_sec", style="program_new", markers=True, dashes=False, linewidth=3,
                             markersize=10)
 

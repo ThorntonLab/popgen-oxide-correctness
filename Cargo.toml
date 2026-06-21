@@ -19,6 +19,10 @@ noodles = { version = "0.110.0", features = ["bgzf", "core", "tabix", "vcf"] }
 zarrs = "0.23.13"
 
 [[bin]]
+name = "basic_info"
+path = "src/basic_info.rs"
+
+[[bin]]
 name = "tskit"
 path = "src/tskit/main.rs"
 
