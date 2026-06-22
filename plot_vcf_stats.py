@@ -2,6 +2,7 @@ import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FixedLocator, FixedFormatter
 import polars as pl
+import numpy as np
 import seaborn as sns
 
 df = pl.read_csv("data/timing.csv", has_header=False, new_columns=["program", "chr", "stat", "time_ms"]).with_columns(
@@ -48,14 +49,17 @@ def plot_count_plus_diversity_time(raw_data, ofile):
                             y="time_sec", style="program_new", markers=True, dashes=False, linewidth=3,
                             markersize=10)
 
+    plt.xlim(left=10 ** 6)
     sns_plot.legend(title="Program")
-    sns_plot.set(xscale="log")
+    # sns_plot.set(xscale="log")
     sns_plot.set(ylabel="Calculation time (seconds)")
     sns_plot.set(xlabel="Number of sites")
 
-    # sns_plot.xaxis.set_major_locator(FixedLocator(df["n_variants"].unique()))
-    # sns_plot.xaxis.set_major_formatter(FixedFormatter(list(map(str, range(22, 0 ,-1)))))
-    # sns_plot.xaxis.set_minor_locator(plt.NullLocator())
+    ticks = ["1e6", "2e6", "3e6", "4e6", "5e6", "6e6", "7e6"]
+    print(ticks)
+    sns_plot.xaxis.set_major_locator(FixedLocator(list(map(float, ticks))))
+    sns_plot.xaxis.set_major_formatter(FixedFormatter(ticks))
+    sns_plot.xaxis.set_minor_locator(plt.NullLocator())
     plt.savefig(ofile)
     plt.clf()
 
