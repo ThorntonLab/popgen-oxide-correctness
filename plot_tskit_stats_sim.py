@@ -81,10 +81,23 @@ def plot_load_plus_count_plus_diversity_time(raw_data, ofile):
     plt.clf()
 
 
+def summarize_rust_vs_tskit_diversity_values(raw_data):
+    tskit = raw_data[raw_data["software"] == "tskit"]
+    rust = raw_data[raw_data["software"] == "rust"]
+    rdiv = rust[rust["statistic"] == "diversity"]["value"].values
+    tdiv = tskit[tskit["statistic"] == "diversity"]["value"].values
+    diff = rdiv - tdiv
+    print(f"max diff = {diff.max()}")
+    print(f"min diff = {diff.min()}")
+    print(f"mean diff = {diff.mean()}")
+
+
 raw_data = pandas.read_csv("tskit_sim_perf.txt", sep=" ")
 plot_count_plus_diversity_time(raw_data, "tskit_sim_total_diversity_time.png")
 plot_load_plus_count_plus_diversity_time(
     raw_data, "tskit_sim_total_diversity_time_plus_load.png")
+summarize_rust_vs_tskit_diversity_values(raw_data)
 raw_data = pandas.read_csv("tskit_unified_genomes_perf.txt", sep=" ")
 plot_count_plus_diversity_time(
     raw_data, "tskit_unified_genomes_total_diversity_time.png")
+summarize_rust_vs_tskit_diversity_values(raw_data)
