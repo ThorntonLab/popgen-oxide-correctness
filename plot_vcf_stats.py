@@ -1,5 +1,6 @@
 import matplotlib
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FixedLocator, FixedFormatter
 import polars as pl
 import seaborn as sns
 
@@ -50,7 +51,11 @@ def plot_count_plus_diversity_time(raw_data, ofile):
     sns_plot.legend(title="Program")
     sns_plot.set(xscale="log")
     sns_plot.set(ylabel="Calculation time (seconds)")
-    sns_plot.set(xlabel="Number of sites")
+    sns_plot.set(xlabel="Number of variants")
+
+    # sns_plot.xaxis.set_major_locator(FixedLocator(df["n_variants"].unique()))
+    # sns_plot.xaxis.set_major_formatter(FixedFormatter(list(map(str, range(22, 0 ,-1)))))
+    # sns_plot.xaxis.set_minor_locator(plt.NullLocator())
     plt.savefig(ofile)
     plt.clf()
 
