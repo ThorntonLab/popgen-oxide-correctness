@@ -44,14 +44,14 @@ def plot_count_plus_diversity_time(raw_data, ofile):
         (pl.col("time_ms") / 1000).alias("time_sec")
     ).sort(pl.col("legend_order"))
 
-    sns_plot = sns.lineplot(sub, hue="program_new", x="n_variants",
+    sns_plot = sns.lineplot(sub, hue="program_new", x="n_sites",
                             y="time_sec", style="program_new", markers=True, dashes=False, linewidth=3,
                             markersize=10)
 
     sns_plot.legend(title="Program")
     sns_plot.set(xscale="log")
     sns_plot.set(ylabel="Calculation time (seconds)")
-    sns_plot.set(xlabel="Number of variants")
+    sns_plot.set(xlabel="Number of sites")
 
     # sns_plot.xaxis.set_major_locator(FixedLocator(df["n_variants"].unique()))
     # sns_plot.xaxis.set_major_formatter(FixedFormatter(list(map(str, range(22, 0 ,-1)))))
