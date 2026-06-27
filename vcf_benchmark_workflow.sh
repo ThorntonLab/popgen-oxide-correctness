@@ -8,25 +8,17 @@ for chr in {1..22}; do
   fi
 done
 
-cargo build --bin basic_info --release
-
-cargo build --bin htslib_single --release
-cargo build --bin htslib_parallel --release
-cargo build --bin noodles_single --release
-cargo build --bin noodles_parallel --release
-cargo build --bin from_zarr --release
-
 uv sync
 
 mkdir -p data
 
 for file in genomes/*.vcf.gz; do
-  ./target/release/basic_info $file >> data/basic_info.csv
+   cargo r --release --bin basic_info -- $file >> data/basic_info.csv
 
-  ./target/release/htslib_single $file >> data/timing.csv
-  ./target/release/htslib_parallel $file >> data/timing.csv
-  ./target/release/noodles_single $file >> data/timing.csv
-  ./target/release/noodles_parallel $file >> data/timing.csv
+  cargo r --release --bin htslib_single -- $file >> data/timing.csv
+  cargo r --release --bin htslib_parallel -- $file >> data/timing.csv
+  cargo r --release --bin noodles_single -- $file >> data/timing.csv
+  cargo r --release --bin noodles_parallel -- $file >> data/timing.csv
 
   if [ ! -d "${file}.zarr" ]; then
     uv run src/sgkit_/to_zarr.py
@@ -34,7 +26,8 @@ for file in genomes/*.vcf.gz; do
 done
 
 for file in genomes/*.zarr; do
-  ./target/release/from_zarr $file >> data/timing.csv
+  cargo r --release --bin zarr_single -- $file >> data/timing.csv
+  cargo r --release --bin zarr_parallel -- $file >> data/timing.csv
   uv run src/sgkit_/stat.py $file >> data/timing.csv
 done
 
