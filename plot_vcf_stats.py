@@ -33,12 +33,12 @@ sns.set_palette("Set2_r", 2)
 
 
 def plot_count_plus_diversity_time(raw_data, ofile):
-    renames = pl.DataFrame({"program": ["allel_", "noodles_single", "htslib_single", "sgkit_", "from_zarr"],
+    renames = pl.DataFrame({"program": ["allel_", "noodles_single", "htslib_single", "sgkit_", "zarr_single"],
                             "program_new": ["scikit-allel", "noodles (Rust)", "htslib-rust", "sgkit", "Zarr-based (Rust)"],
                             "legend_order": [0, 1, 2, 3, 4]}
                            )
     sub = raw_data.filter(
-        pl.col("program").is_in(["noodles_parallel", "htslib_parallel"]).not_()
+        pl.col("program").str.ends_with("_parallel").not_()
     ).join(
         renames, on="program"
     ).with_columns(
