@@ -1,9 +1,9 @@
 import matplotlib
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FixedLocator, FixedFormatter
-import polars as pl
 import numpy as np
+import polars as pl
 import seaborn as sns
+from matplotlib.ticker import FixedLocator, FixedFormatter
 
 df = pl.read_csv("data/timing.csv", has_header=False, new_columns=["program", "chr", "stat", "time_ms"]).with_columns(
     pl.col("chr").str.extract(r"(genomes/ALL\.chr)?([0-9]+)(\.phase3)?.*", 2).cast(pl.Int64),
@@ -32,13 +32,14 @@ matplotlib.rcParams['figure.figsize'] = (8, 8)
 sns.set_palette("Set2_r", 2)
 
 
-def plot_count_plus_diversity_time(raw_data, ofile):
-    renames = pl.DataFrame({"program": ["allel_", "noodles_single", "htslib_single", "sgkit_", "zarr_single"],
-                            "program_new": ["scikit-allel", "noodles (Rust)", "htslib-rust", "sgkit", "Zarr-based (Rust)"],
-                            "legend_order": [0, 1, 2, 3, 4]}
+def plot_count_plus_diversity_time(raw_data, include_cond, ofile):
+    renames = pl.DataFrame({"program": ["allel_", "noodles_single", "htslib_single", "sgkit_", "zarr_single", "noodles_parallel", "htslib_parallel", "zarr_parallel"],
+                            "program_new": ["scikit-allel", "noodles (Rust)", "htslib-rust", "sgkit",
+                                            "Zarr-based (Rust)", "noodles (Rust)", "htslib-rust", "Zarr-based (Rust)"],
+                            "legend_order": [0, 1, 2, 3, 4, 5, 6, 7]}
                            )
     sub = raw_data.filter(
-        pl.col("program").str.ends_with("_parallel").not_()
+        include_cond
     ).join(
         renames, on="program"
     ).with_columns(
@@ -56,7 +57,6 @@ def plot_count_plus_diversity_time(raw_data, ofile):
     sns_plot.set(xlabel="Number of sites")
 
     ticks = ["1e6", "2e6", "3e6", "4e6", "5e6", "6e6", "7e6"]
-    print(ticks)
     sns_plot.xaxis.set_major_locator(FixedLocator(list(map(float, ticks))))
     sns_plot.xaxis.set_major_formatter(FixedFormatter(ticks))
     sns_plot.xaxis.set_minor_locator(plt.NullLocator())
@@ -64,4 +64,5 @@ def plot_count_plus_diversity_time(raw_data, ofile):
     plt.clf()
 
 
-plot_count_plus_diversity_time(df, "vcf_stats.png")
+plot_count_plus_diversity_time(df, pl.col("program").str.ends_with("_parallel").not_(), "vcf_stats_single.png")
+plot_count_plus_diversity_time(df, pl.col("program").str.ends_with("_parallel"), "vcf_stats_parallel.png")
