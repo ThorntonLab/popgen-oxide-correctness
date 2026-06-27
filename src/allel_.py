@@ -27,4 +27,4 @@ for chunk in chunks:
 
 times.append(time.monotonic() * 1000)
 
-print("allel_", chr, pi, times[1] - times[0], sep=",")
+print("allel_", chr, f"GlobalPi({pi})", times[1] - times[0], sep=",")

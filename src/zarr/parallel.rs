@@ -1,0 +1,114 @@
+use clap::Parser;
+use popgen::SiteCounts;
+use popgen::stats::{GlobalPi, GlobalStatistic, SiteComposable};
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::SystemTime;
+use zarrs::array::Array;
+use zarrs::filesystem::FilesystemStore;
+
+#[derive(Debug)]
+struct Job {
+    chunk_no: u64,
+}
+
+fn process_job<Stat>(array: &Array<FilesystemStore>, alleles_per_site: usize, job: Job) -> Stat where Stat: Default + GlobalStatistic {
+    let chunk = array.retrieve_chunk::<Vec<i8>>(&[job.chunk_no, 0, 0]).unwrap();
+
+    let mut total = Stat::default();
+    let mut site_counts_from_record = Vec::<popgen::Count>::default();
+
+    for site in chunk.chunks(alleles_per_site) {
+        let mut highest_allele = 0;
+        let mut total_alleles = 0;
+        site_counts_from_record.fill(0);
+
+        for &allele in site {
+            assert!(allele >= 0);
+            while site_counts_from_record.len() < (allele + 1) as usize {
+                site_counts_from_record.push(0);
+            }
+            site_counts_from_record[allele as usize] += 1;
+            total_alleles += 1;
+            highest_allele = highest_allele.max(allele);
+        }
+
+        total
+            .try_add_site(
+                SiteCounts::try_new(
+                    &site_counts_from_record[..(highest_allele as usize + 1)],
+                    total_alleles,
+                )
+                    .unwrap(),
+            )
+            .unwrap();
+    }
+
+    total
+}
+
+
+#[derive(Parser)]
+#[command(version, about, long_about = None)]
+struct Options {
+    zarr: PathBuf,
+}
+
+fn main() {
+    let options = Options::parse();
+    let time = SystemTime::now();
+
+    let store = Arc::new(FilesystemStore::new(&options.zarr).unwrap());
+    let array = Arc::new(Array::open(store, "/call_genotype").unwrap());
+    // chunked by site
+    let grid = array.chunk_grid();
+    let n_chunks = grid.grid_shape()[0];
+
+    let shape = grid.array_shape();
+    let alleles_per_site
+        = shape[1] as usize * shape[2] as usize;
+
+    let n_workers = std::thread::available_parallelism().unwrap().get();
+    let (tx, rx) = crossbeam_channel::unbounded();
+    let (res_tx, res_rx) = crossbeam_channel::unbounded();
+
+    for chunk_no in 0..n_chunks {
+        tx.send(Job { chunk_no }).unwrap();
+    };
+
+    let handles = (0..n_workers)
+        .map(|_| {
+            let rx = rx.clone();
+            let res_tx = res_tx.clone();
+            let array = array.clone();
+
+            std::thread::spawn(move || {
+                for batch in rx {
+                    let r = process_job(&array, alleles_per_site, batch);
+                    res_tx.send(r).expect("still alive");
+                }
+            })
+        })
+        .collect::<Vec<_>>();
+
+    drop(tx);
+    drop(rx);
+    drop(res_tx);
+
+    for h in handles {
+        h.join().expect("worker panicked");
+    }
+
+    let mut total = GlobalPi::default();
+    for result in res_rx {
+        total.try_combine(&result).unwrap();
+    }
+
+    println!(
+        "{},{},{:?},{}",
+        env!("CARGO_BIN_NAME"),
+        options.zarr.display(),
+        total,
+        time.elapsed().unwrap().as_millis()
+    );
+}

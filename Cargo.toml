@@ -19,6 +19,10 @@ noodles = { version = "0.110.0", features = ["bgzf", "core", "tabix", "vcf"] }
 zarrs = "0.23.13"
 
 [[bin]]
+name = "basic_info"
+path = "src/basic_info.rs"
+
+[[bin]]
 name = "tskit"
 path = "src/tskit/main.rs"
 
@@ -39,5 +43,10 @@ name = "htslib_parallel"
 path = "src/htslib/parallel.rs"
 
 [[bin]]
-name = "from_zarr"
-path = "src/from_zarr.rs"
+name = "zarr_single"
+path = "src/zarr/single.rs"
+
+[[bin]]
+name = "zarr_parallel"
+path = "src/zarr/parallel.rs"
+

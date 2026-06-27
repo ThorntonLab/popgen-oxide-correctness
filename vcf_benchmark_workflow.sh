@@ -1,0 +1,34 @@
+#!/bin/bash
+
+mkdir -p genomes
+for chr in {1..22}; do
+  if [ ! -f "genomes/ALL.chr$chr.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz" ]; then
+    wget -P genomes "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/ALL.chr$chr.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz"
+    wget -P genomes "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/ALL.chr$chr.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz.tbi"
+  fi
+done
+
+uv sync
+
+mkdir -p data
+
+for file in genomes/*.vcf.gz; do
+   cargo r --release --bin basic_info -- $file >> data/basic_info.csv
+
+  cargo r --release --bin htslib_single -- $file >> data/timing.csv
+  cargo r --release --bin htslib_parallel -- $file >> data/timing.csv
+  cargo r --release --bin noodles_single -- $file >> data/timing.csv
+  cargo r --release --bin noodles_parallel -- $file >> data/timing.csv
+
+  if [ ! -d "${file}.zarr" ]; then
+    uv run src/sgkit_/to_zarr.py
+  fi
+done
+
+for file in genomes/*.zarr; do
+  cargo r --release --bin zarr_single -- $file >> data/timing.csv
+  cargo r --release --bin zarr_parallel -- $file >> data/timing.csv
+  uv run src/sgkit_/stat.py $file >> data/timing.csv
+done
+
+uv run plot_vcf_stats.py

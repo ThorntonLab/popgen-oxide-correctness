@@ -7,3 +7,5 @@ ALL*.gz
 *.prof
 profile*.pdf
 genomes/
+data/
+*.png
