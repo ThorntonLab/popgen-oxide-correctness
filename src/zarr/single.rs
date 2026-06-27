@@ -1,6 +1,6 @@
 use clap::Parser;
-use popgen::stats::{GlobalPi, GlobalStatistic};
 use popgen::SiteCounts;
+use popgen::stats::{GlobalPi, GlobalStatistic};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::SystemTime;

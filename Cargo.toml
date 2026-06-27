@@ -43,5 +43,10 @@ name = "htslib_parallel"
 path = "src/htslib/parallel.rs"
 
 [[bin]]
-name = "from_zarr"
-path = "src/from_zarr.rs"
+name = "zarr_single"
+path = "src/zarr/single.rs"
+
+[[bin]]
+name = "zarr_parallel"
+path = "src/zarr/parallel.rs"
+
