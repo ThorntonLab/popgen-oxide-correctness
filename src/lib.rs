@@ -13,7 +13,7 @@ impl UnpolarisedSiteStat for MissingRate {
     }
 }
 
-impl<'stat> StatRepresentation<'_> for MissingRate {
+impl StatRepresentation<'_> for MissingRate {
     type Output = f64;
 
     fn as_raw(&self) -> Self::Output {
