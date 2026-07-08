@@ -67,7 +67,7 @@ fn process_job(reader: &mut rust_htslib::bcf::IndexedReader, job: Job) -> BasicI
         let total_alleles =
             unsafe { slice::from_raw_parts(gt_buf.0.cast_const().cast::<i32>(), n as usize) }
                 .chunks(unsafe { fmt_inner.as_ref_unchecked().n as usize })
-                .map(|s| s.split(|v| *v == i32::MIN + 1).next().unwrap())
+                // .map(|s| s.split(|v| *v == i32::MIN + 1).next().unwrap())
                 .count();
 
         ret.add_site(total_alleles);
