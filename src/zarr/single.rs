@@ -1,6 +1,6 @@
 use clap::Parser;
-use popgen::SiteCounts;
-use popgen::stats::{GlobalPi, GlobalStatistic};
+use popgen::AlleleCounts;
+use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::SystemTime;
@@ -20,7 +20,7 @@ fn main() {
 
     let mut site_counts_from_record = Vec::<popgen::Count>::default();
 
-    let mut total = GlobalPi::default();
+    let mut total = Diversity::default();
 
     let array = Array::open(store, "/call_genotype").unwrap();
     // chunked by site
@@ -50,7 +50,7 @@ fn main() {
 
             total
                 .try_add_site(
-                    SiteCounts::try_new(
+                    AlleleCounts::try_new(
                         &site_counts_from_record[..(highest_allele as usize + 1)],
                         total_alleles,
                     )

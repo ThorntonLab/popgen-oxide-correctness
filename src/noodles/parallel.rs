@@ -1,12 +1,13 @@
 use clap::Parser;
 use noodles::core::{Position, Region};
+use noodles::vcf::Header;
+use noodles::vcf::variant::record::AlternateBases;
+use noodles::vcf::variant::record::samples::Sample;
 use noodles::vcf::variant::record::samples::keys::key;
 use noodles::vcf::variant::record::samples::series::Value;
-use noodles::vcf::variant::record::samples::Sample;
-use noodles::vcf::variant::record::AlternateBases;
-use noodles::vcf::Header;
-use popgen::stats::{GlobalPi, GlobalStatistic, SiteComposable};
-use popgen::SiteCounts;
+use popgen::AlleleCounts;
+use popgen::stats::{Diversity, UnpolarisedSiteStat};
+use popgen::traits::TryReduce;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -26,7 +27,7 @@ struct Job {
 fn process_job<R, Stat>(reader: &mut noodles::vcf::io::IndexedReader<R>, job: Job) -> Stat
 where
     R: noodles::bgzf::io::Seek + noodles::bgzf::io::BufRead,
-    Stat: Default + GlobalStatistic,
+    Stat: Default + UnpolarisedSiteStat,
 {
     let region = Region::new(
         job.contig.clone(),
@@ -78,7 +79,7 @@ where
         }
 
         ret.try_add_site(
-            SiteCounts::try_new(&site_counts_from_record[..num_alleles], total_alleles).unwrap(),
+            AlleleCounts::try_new(&site_counts_from_record[..num_alleles], total_alleles).unwrap(),
         )
         .unwrap();
     }
@@ -171,10 +172,9 @@ fn main() {
         h.join().expect("worker panicked");
     }
 
-    let mut total = GlobalPi::default();
-    for result in res_rx {
-        total.try_combine(&result).unwrap();
-    }
+    let total = res_rx
+        .into_iter()
+        .fold(Diversity::default(), |a, b| a.try_reduce(b).unwrap());
 
     println!(
         "{},{},{:?},{}",

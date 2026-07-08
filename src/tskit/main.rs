@@ -1,6 +1,6 @@
 use chrono::prelude::*;
 use clap::Parser;
-use popgen::stats::GlobalStatistic;
+use popgen::stats::{StatRepresentation, UnpolarisedSiteStat};
 
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
@@ -21,13 +21,13 @@ fn summarize_treeseq(ts: &tskit::TreeSequence) {
     println!("num_mutations {}", ts.mutations().num_rows());
 }
 
-fn get_site_counts_from_treefile(ts: &tskit::TreeSequence) -> popgen::MultiSiteCounts {
-    popgen::MultiSiteCounts::try_from_tree_sequence(ts, ts.sample_nodes().iter().cloned(), None)
+fn get_site_counts_from_treefile(ts: &tskit::TreeSequence) -> popgen::SampleAlleleCounts {
+    popgen::SampleAlleleCounts::try_from_tree_sequence(ts, ts.sample_nodes().iter().cloned(), None)
         .unwrap()
 }
 
-fn diversity(counts: &popgen::MultiSiteCounts) -> popgen::stats::GlobalPi {
-    popgen::stats::GlobalPi::try_from_iter_sites(counts.iter()).unwrap()
+fn diversity(counts: &popgen::SampleAlleleCounts) -> popgen::stats::Diversity {
+    popgen::stats::Diversity::try_from_iter_sites(counts.iter()).unwrap()
 }
 
 fn main() {

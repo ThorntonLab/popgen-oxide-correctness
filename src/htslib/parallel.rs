@@ -1,7 +1,8 @@
 use clap::Parser;
-use popgen::stats::GlobalStatistic;
-use popgen::stats::{GlobalPi, SiteComposable};
-use popgen::SiteCounts;
+use popgen::AlleleCounts;
+use popgen::stats::Diversity;
+use popgen::stats::UnpolarisedSiteStat;
+use popgen::traits::TryReduce;
 use rust_htslib::bcf::record::GenotypeAllele;
 use rust_htslib::bcf::{HeaderRecord, Read};
 use rust_htslib::htslib;
@@ -18,7 +19,10 @@ struct Job {
     end: Option<u64>,
 }
 
-fn process_job<Stat>(reader: &mut rust_htslib::bcf::IndexedReader, job: Job) -> Stat where Stat: Default + GlobalStatistic {
+fn process_job<Stat>(reader: &mut rust_htslib::bcf::IndexedReader, job: Job) -> Stat
+where
+    Stat: Default + UnpolarisedSiteStat,
+{
     reader.fetch(job.rid, job.start, job.end).unwrap();
 
     let mut site_counts_from_record = Vec::<popgen::Count>::default();
@@ -75,8 +79,10 @@ fn process_job<Stat>(reader: &mut rust_htslib::bcf::IndexedReader, job: Job) -> 
             }
         }
 
-        ret.try_add_site(SiteCounts::try_new(&site_counts_from_record[..num_alleles], total_alleles).unwrap())
-            .unwrap();
+        ret.try_add_site(
+            AlleleCounts::try_new(&site_counts_from_record[..num_alleles], total_alleles).unwrap(),
+        )
+        .unwrap();
     }
 
     ret
@@ -163,10 +169,9 @@ fn main() {
         h.join().expect("worker panicked");
     }
 
-    let mut total = GlobalPi::default();
-    for result in res_rx {
-        total.try_combine(&result).unwrap();
-    }
+    let total = res_rx
+        .into_iter()
+        .fold(Diversity::default(), |a, b| a.try_reduce(b).unwrap());
 
     println!(
         "{},{},{:?},{}",

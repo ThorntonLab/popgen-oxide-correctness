@@ -1,10 +1,10 @@
 use clap::Parser;
+use noodles::vcf::variant::record::AlternateBases;
+use noodles::vcf::variant::record::samples::Sample;
 use noodles::vcf::variant::record::samples::keys::key;
 use noodles::vcf::variant::record::samples::series::Value;
-use noodles::vcf::variant::record::samples::Sample;
-use noodles::vcf::variant::record::AlternateBases;
-use popgen::stats::{GlobalPi, GlobalStatistic};
-use popgen::SiteCounts;
+use popgen::AlleleCounts;
+use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use std::path::PathBuf;
 use std::time::SystemTime;
 
@@ -26,7 +26,7 @@ fn main() {
 
     let mut site_counts_from_record = Vec::<popgen::Count>::default();
 
-    let mut total = GlobalPi::default();
+    let mut total = Diversity::default();
 
     let ploidy = 2;
 
@@ -69,7 +69,7 @@ fn main() {
 
         total
             .try_add_site(
-                SiteCounts::try_new(&site_counts_from_record[..num_alleles], total_alleles)
+                AlleleCounts::try_new(&site_counts_from_record[..num_alleles], total_alleles)
                     .unwrap(),
             )
             .unwrap();

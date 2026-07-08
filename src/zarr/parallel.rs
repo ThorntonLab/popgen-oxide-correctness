@@ -1,6 +1,7 @@
 use clap::Parser;
-use popgen::SiteCounts;
-use popgen::stats::{GlobalPi, GlobalStatistic, SiteComposable};
+use popgen::AlleleCounts;
+use popgen::stats::{Diversity, UnpolarisedSiteStat};
+use popgen::traits::TryReduce;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::SystemTime;
@@ -12,8 +13,13 @@ struct Job {
     chunk_no: u64,
 }
 
-fn process_job<Stat>(array: &Array<FilesystemStore>, alleles_per_site: usize, job: Job) -> Stat where Stat: Default + GlobalStatistic {
-    let chunk = array.retrieve_chunk::<Vec<i8>>(&[job.chunk_no, 0, 0]).unwrap();
+fn process_job<Stat>(array: &Array<FilesystemStore>, alleles_per_site: usize, job: Job) -> Stat
+where
+    Stat: Default + UnpolarisedSiteStat,
+{
+    let chunk = array
+        .retrieve_chunk::<Vec<i8>>(&[job.chunk_no, 0, 0])
+        .unwrap();
 
     let mut total = Stat::default();
     let mut site_counts_from_record = Vec::<popgen::Count>::default();
@@ -35,18 +41,17 @@ fn process_job<Stat>(array: &Array<FilesystemStore>, alleles_per_site: usize, jo
 
         total
             .try_add_site(
-                SiteCounts::try_new(
+                AlleleCounts::try_new(
                     &site_counts_from_record[..(highest_allele as usize + 1)],
                     total_alleles,
                 )
-                    .unwrap(),
+                .unwrap(),
             )
             .unwrap();
     }
 
     total
 }
-
 
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
@@ -65,8 +70,7 @@ fn main() {
     let n_chunks = grid.grid_shape()[0];
 
     let shape = grid.array_shape();
-    let alleles_per_site
-        = shape[1] as usize * shape[2] as usize;
+    let alleles_per_site = shape[1] as usize * shape[2] as usize;
 
     let n_workers = std::thread::available_parallelism().unwrap().get();
     let (tx, rx) = crossbeam_channel::unbounded();
@@ -74,7 +78,7 @@ fn main() {
 
     for chunk_no in 0..n_chunks {
         tx.send(Job { chunk_no }).unwrap();
-    };
+    }
 
     let handles = (0..n_workers)
         .map(|_| {
@@ -99,10 +103,9 @@ fn main() {
         h.join().expect("worker panicked");
     }
 
-    let mut total = GlobalPi::default();
-    for result in res_rx {
-        total.try_combine(&result).unwrap();
-    }
+    let total = res_rx
+        .into_iter()
+        .fold(Diversity::default(), |a, b| a.try_reduce(b).unwrap());
 
     println!(
         "{},{},{:?},{}",

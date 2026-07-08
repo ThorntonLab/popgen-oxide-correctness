@@ -27,5 +27,5 @@ ds["sample_cohort"] = ("samples", np.zeros(ds.sizes["samples"], dtype=np.int32))
 pi = sg.diversity(ds)["stat_diversity"].values.sum()
 times.append(time.monotonic() * 1000)
 
-# print("sgkit_", chr, f"GlobalPi({pi})", *times, sep=",")
-print("sgkit_", chr, f"GlobalPi({pi})", times[1] - times[0], sep=",")
+# print("sgkit_", chr, f"Diversity({pi})", *times, sep=",")
+print("sgkit_", chr, f"Diversity({pi})", times[1] - times[0], sep=",")

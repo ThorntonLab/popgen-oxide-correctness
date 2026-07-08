@@ -1,8 +1,8 @@
 use clap::Parser;
-use popgen::stats::{GlobalPi, GlobalStatistic};
-use popgen::SiteCounts;
-use rust_htslib::bcf::record::GenotypeAllele;
+use popgen::AlleleCounts;
+use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use rust_htslib::bcf::Read;
+use rust_htslib::bcf::record::GenotypeAllele;
 use rust_htslib::htslib;
 use std::path::PathBuf;
 use std::time::SystemTime;
@@ -24,7 +24,7 @@ fn main() {
     let mut gt_buf = (ptr::null_mut(), 0);
     let mut site_counts_from_record = Vec::<popgen::Count>::default();
 
-    let mut total = GlobalPi::default();
+    let mut total = Diversity::default();
 
     for record_result in bcf.records() {
         let record = record_result.unwrap();
@@ -77,7 +77,7 @@ fn main() {
 
         total
             .try_add_site(
-                SiteCounts::try_new(&site_counts_from_record[..num_alleles], total_alleles)
+                AlleleCounts::try_new(&site_counts_from_record[..num_alleles], total_alleles)
                     .unwrap(),
             )
             .unwrap();

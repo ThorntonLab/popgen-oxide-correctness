@@ -161,9 +161,5 @@ fn main() {
         info.combine(result);
     }
 
-    println!(
-        "{},{}",
-        chr_no,
-        info,
-    );
+    println!("{},{}", chr_no, info,);
 }
