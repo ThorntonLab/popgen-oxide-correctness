@@ -57,8 +57,7 @@ fn main() {
                     total_alleles,
                 )
                 .unwrap();
-                sac.add_site_from_counts(site.counts(), site.total_alleles())
-                    .unwrap();
+                sac.add_site_from_counts(site);
             }
 
             sac
