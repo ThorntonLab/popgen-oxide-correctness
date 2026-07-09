@@ -17,6 +17,7 @@ clap = { version = "~4", features = ["derive"] }
 chrono = { version = "0.4.44", features = ["now"] }
 noodles = { version = "0.111.0", features = ["bgzf", "core", "tabix", "vcf"] }
 zarrs = "0.23.13"
+itertools = "0.15.0"
 
 [[bin]]
 name = "basic_info"

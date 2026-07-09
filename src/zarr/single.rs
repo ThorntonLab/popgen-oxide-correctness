@@ -1,9 +1,10 @@
 use clap::Parser;
-use popgen::AlleleCounts;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
+use popgen::traits::TryReduce;
+use popgen::{AlleleCounts, SampleAlleleCounts};
+use popgen_oxide_correctness::Timers;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::SystemTime;
 use zarrs::array::Array;
 
 #[derive(Parser)]
@@ -14,7 +15,7 @@ struct Options {
 
 fn main() {
     let options = Options::parse();
-    let time = SystemTime::now();
+    let mut timers = Timers::new();
 
     let store = Arc::new(zarrs::filesystem::FilesystemStore::new(&options.zarr).unwrap());
 
@@ -31,40 +32,51 @@ fn main() {
     let alleles_per_site = shape[1] as usize * shape[2] as usize;
 
     for chunk_i in 0..n_chunks {
-        let chunk = array.retrieve_chunk::<Vec<i8>>(&[chunk_i, 0, 0]).unwrap();
+        let sac = timers.time("count", || {
+            let mut sac = SampleAlleleCounts::default();
 
-        for site in chunk.chunks(alleles_per_site) {
-            let mut highest_allele = 0;
-            let mut total_alleles = 0;
-            site_counts_from_record.fill(0);
+            let chunk = array.retrieve_chunk::<Vec<i8>>(&[chunk_i, 0, 0]).unwrap();
 
-            for &allele in site {
-                assert!(allele >= 0);
-                while site_counts_from_record.len() < (allele + 1) as usize {
-                    site_counts_from_record.push(0);
+            for site in chunk.chunks(alleles_per_site) {
+                let mut highest_allele = 0;
+                let mut total_alleles = 0;
+                site_counts_from_record.fill(0);
+
+                for &allele in site {
+                    assert!(allele >= 0);
+                    while site_counts_from_record.len() < (allele + 1) as usize {
+                        site_counts_from_record.push(0);
+                    }
+                    site_counts_from_record[allele as usize] += 1;
+                    total_alleles += 1;
+                    highest_allele = highest_allele.max(allele);
                 }
-                site_counts_from_record[allele as usize] += 1;
-                total_alleles += 1;
-                highest_allele = highest_allele.max(allele);
-            }
 
-            total
-                .try_add_site(
-                    AlleleCounts::try_new(
-                        &site_counts_from_record[..(highest_allele as usize + 1)],
-                        total_alleles,
-                    )
-                    .unwrap(),
+                let site = AlleleCounts::try_new(
+                    &site_counts_from_record[..(highest_allele as usize + 1)],
+                    total_alleles,
                 )
                 .unwrap();
-        }
+                sac.add_site_from_counts(site.counts(), site.total_alleles())
+                    .unwrap();
+            }
+
+            sac
+        });
+
+        timers.time("stat", || {
+            total = total
+                .try_reduce(Diversity::try_from_iter_sites(sac.iter()).unwrap())
+                .unwrap()
+        })
     }
 
     println!(
-        "{},{},{:?},{}",
+        "{},{},{:?},{},{}",
         env!("CARGO_BIN_NAME"),
         options.zarr.display(),
         total,
-        time.elapsed().unwrap().as_millis()
+        timers["count"],
+        timers["stat"],
     );
 }

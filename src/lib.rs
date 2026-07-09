@@ -1,6 +1,40 @@
 use popgen::stats::{StatRepresentation, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
 use popgen::{AlleleCounts, PopgenError};
+use std::collections::HashMap;
+use std::ops::Index;
+use std::time::SystemTime;
+
+#[derive(Debug, Default)]
+pub struct Timers {
+    start: HashMap<&'static str, SystemTime>,
+    total: HashMap<&'static str, u64>,
+}
+
+impl Timers {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn time<F, R>(&mut self, bin: &'static str, func: F) -> R
+    where
+        F: FnOnce() -> R,
+    {
+        self.start.insert(bin, SystemTime::now());
+        let r = func();
+        *self.total.entry(bin).or_insert(0) +=
+            (self.start[bin].elapsed().unwrap().as_millis() as u64);
+        r
+    }
+}
+
+impl Index<&'_ str> for Timers {
+    type Output = u64;
+
+    fn index(&self, index: &'_ str) -> &Self::Output {
+        &self.total[index]
+    }
+}
 
 #[derive(Debug, Default)]
 pub struct MissingRate(usize, usize);
