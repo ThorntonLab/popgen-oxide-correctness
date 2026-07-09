@@ -5,10 +5,23 @@ import polars as pl
 import seaborn as sns
 from matplotlib.ticker import FixedLocator, FixedFormatter
 
-df = pl.read_csv("data/timing.csv", has_header=False, new_columns=["program", "chr", "stat", "time_ms"]).with_columns(
+df = (pl.concat([
+    pl.read_csv(
+        "data/timing_single.csv", has_header=False,
+        new_columns=["program", "chr", "stat", "time_count_ms", "time_stat_ms"]
+    ).with_columns(
+        pl.col("time_count_ms").add(pl.col("time_stat_ms")).alias("time_ms")
+    ),
+    pl.read_csv(
+        "data/timing_parallel.csv", has_header=False,
+        new_columns=["program", "chr", "stat", "time_ms"]
+    )
+    .with_columns(pl.lit(None).alias("time_count_ms"), pl.lit(None).alias("time_stat_ms"))
+])).with_columns(
     pl.col("chr").str.extract(r"(genomes/ALL\.chr)?([0-9]+)(\.phase3)?.*", 2).cast(pl.Int64),
     pl.col("stat").str.extract(r"[A-Za-z(]*([0-9.]+)\)*", 1).cast(pl.Float64)
 ).sort(pl.col("chr"))
+
 df = df.with_columns(
     pl.col("stat").std().over(pl.col("chr")).alias("stat_std"),
     pl.col("stat").mean().over(pl.col("chr")).alias("stat_mean")
@@ -31,20 +44,24 @@ matplotlib.rcParams['figure.figsize'] = (8, 8)
 
 sns.set_palette("Set2_r", 2)
 
+renames = pl.DataFrame({
+    "program": ["allel_", "noodles_single", "htslib_single", "sgkit_", "zarr_single",
+                "noodles_parallel", "htslib_parallel", "zarr_parallel"],
+    "program_new": ["scikit-allel", "noodles (Rust)", "htslib-rust", "sgkit",
+                    "Zarr-based (Rust)", "noodles (Rust)", "htslib-rust", "Zarr-based (Rust)"],
+    "legend_order": [0, 1, 2, 3, 4, 5, 6, 7]
+})
 
 def plot_count_plus_diversity_time(raw_data, include_cond, ofile):
-    renames = pl.DataFrame({"program": ["allel_", "noodles_single", "htslib_single", "sgkit_", "zarr_single", "noodles_parallel", "htslib_parallel", "zarr_parallel"],
-                            "program_new": ["scikit-allel", "noodles (Rust)", "htslib-rust", "sgkit",
-                                            "Zarr-based (Rust)", "noodles (Rust)", "htslib-rust", "Zarr-based (Rust)"],
-                            "legend_order": [0, 1, 2, 3, 4, 5, 6, 7]}
-                           )
     sub = raw_data.filter(
         include_cond
     ).join(
         renames, on="program"
-    ).with_columns(
-        (pl.col("time_ms") / 1000).alias("time_sec")
     ).sort(pl.col("legend_order"))
+
+    for c in sub.columns:
+        if c.endswith("_ms"):
+            sub = sub.with_columns(pl.col(c).div(1000).alias(c.removesuffix("_ms") + "_sec"))
 
     sns_plot = sns.lineplot(sub, hue="program_new", x="n_sites",
                             y="time_sec", style="program_new", markers=True, dashes=False, linewidth=3,
