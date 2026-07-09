@@ -23,9 +23,18 @@ fn main() {
 
     let mut total = Diversity::default();
 
-    let array = Array::open(store, "/call_genotype").unwrap();
+    let array_gt = Array::open(store.clone(), "/call_genotype").unwrap();
+    let array_masked = Array::open(store, "/call_genotype_mask").unwrap();
     // chunked by site
-    let grid = array.chunk_grid();
+    let grid = array_gt.chunk_grid();
+    assert_eq!(
+        array_gt.chunk_grid().array_shape(),
+        array_masked.chunk_grid().array_shape()
+    );
+    assert_eq!(
+        array_gt.chunk_grid().grid_shape(),
+        array_masked.chunk_grid().grid_shape()
+    );
     let n_chunks = grid.grid_shape()[0];
 
     let shape = grid.array_shape();
@@ -35,26 +44,33 @@ fn main() {
         let sac = timers.time("count", || {
             let mut sac = SampleAlleleCounts::default();
 
-            let chunk = array.retrieve_chunk::<Vec<i8>>(&[chunk_i, 0, 0]).unwrap();
+            let chunk_gt = array_gt
+                .retrieve_chunk::<Vec<i8>>(&[chunk_i, 0, 0])
+                .unwrap();
+            let chunk_mask = array_masked
+                .retrieve_chunk::<Vec<i8>>(&[chunk_i, 0, 0])
+                .unwrap();
 
-            for site in chunk.chunks(alleles_per_site) {
+            for (site_gt, site_mask) in chunk_gt
+                .chunks_exact(alleles_per_site)
+                .zip(chunk_mask.chunks_exact(alleles_per_site))
+            {
                 let mut highest_allele = 0;
-                let mut total_alleles = 0;
                 site_counts_from_record.fill(0);
 
-                for &allele in site {
-                    assert!(allele >= 0);
-                    while site_counts_from_record.len() < (allele + 1) as usize {
-                        site_counts_from_record.push(0);
+                for (&allele, &mask) in site_gt.iter().zip(site_mask) {
+                    if mask == 0 {
+                        while site_counts_from_record.len() < (allele + 1) as usize {
+                            site_counts_from_record.push(0);
+                        }
+                        site_counts_from_record[allele as usize] += 1;
+                        highest_allele = highest_allele.max(allele);
                     }
-                    site_counts_from_record[allele as usize] += 1;
-                    total_alleles += 1;
-                    highest_allele = highest_allele.max(allele);
                 }
 
                 let site = AlleleCounts::try_new(
                     &site_counts_from_record[..(highest_allele as usize + 1)],
-                    total_alleles,
+                    site_gt.len() as i32,
                 )
                 .unwrap();
                 sac.add_site_from_counts(site);
