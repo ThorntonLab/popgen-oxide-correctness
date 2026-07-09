@@ -23,7 +23,7 @@ impl Timers {
         self.start.insert(bin, SystemTime::now());
         let r = func();
         *self.total.entry(bin).or_insert(0) +=
-            (self.start[bin].elapsed().unwrap().as_millis() as u64);
+            self.start[bin].elapsed().unwrap().as_millis() as u64;
         r
     }
 }
