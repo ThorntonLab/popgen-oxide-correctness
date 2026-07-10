@@ -178,6 +178,6 @@ fn main() {
         env!("CARGO_BIN_NAME"),
         chr_no,
         total,
-        time.elapsed().unwrap().as_millis()
+        time.elapsed().unwrap().as_micros()
     );
 }

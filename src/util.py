@@ -7,10 +7,10 @@ class Timers:
         self.totals = collections.defaultdict(int)
 
     def begin(self, bin: str):
-        self.times[bin] = time.monotonic() * 1000
+        self.times[bin] = time.perf_counter() // 1000
 
     def end(self, bin: str):
-        self.totals[bin] += time.monotonic() * 1000 - self.times[bin]
+        self.totals[bin] += time.perf_counter() // 1000 - self.times[bin]
 
     def ctx(self, bin: str):
         return TimersCtx(self, bin)

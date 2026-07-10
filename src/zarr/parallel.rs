@@ -135,6 +135,6 @@ fn main() {
         env!("CARGO_BIN_NAME"),
         options.zarr.display(),
         total,
-        time.elapsed().unwrap().as_millis()
+        time.elapsed().unwrap().as_micros()
     );
 }

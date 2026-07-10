@@ -8,7 +8,7 @@ use std::time::SystemTime;
 #[derive(Debug, Default)]
 pub struct Timers {
     start: HashMap<&'static str, SystemTime>,
-    total: HashMap<&'static str, u64>,
+    total: HashMap<&'static str, u128>,
 }
 
 impl Timers {
@@ -22,14 +22,13 @@ impl Timers {
     {
         self.start.insert(bin, SystemTime::now());
         let r = func();
-        *self.total.entry(bin).or_insert(0) +=
-            self.start[bin].elapsed().unwrap().as_millis() as u64;
+        *self.total.entry(bin).or_insert(0) += self.start[bin].elapsed().unwrap().as_micros();
         r
     }
 }
 
 impl Index<&'_ str> for Timers {
-    type Output = u64;
+    type Output = u128;
 
     fn index(&self, index: &'_ str) -> &Self::Output {
         &self.total[index]
