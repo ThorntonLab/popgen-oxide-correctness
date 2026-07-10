@@ -48,7 +48,7 @@ fn main() {
                 .retrieve_chunk::<Vec<i8>>(&[chunk_i, 0, 0])
                 .unwrap();
             let chunk_mask = array_masked
-                .retrieve_chunk::<Vec<i8>>(&[chunk_i, 0, 0])
+                .retrieve_chunk::<Vec<bool>>(&[chunk_i, 0, 0])
                 .unwrap();
 
             for (site_gt, site_mask) in chunk_gt
@@ -59,7 +59,7 @@ fn main() {
                 site_counts_from_record.fill(0);
 
                 for (&allele, &mask) in site_gt.iter().zip(site_mask) {
-                    if mask == 0 {
+                    if !mask {
                         while site_counts_from_record.len() < (allele + 1) as usize {
                             site_counts_from_record.push(0);
                         }

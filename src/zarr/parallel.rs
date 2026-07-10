@@ -26,7 +26,7 @@ where
         .retrieve_chunk::<Vec<i8>>(&[job.chunk_no, 0, 0])
         .unwrap();
     let chunk_mask = array_mask
-        .retrieve_chunk::<Vec<i8>>(&[job.chunk_no, 0, 0])
+        .retrieve_chunk::<Vec<bool>>(&[job.chunk_no, 0, 0])
         .unwrap();
 
     let mut total = Stat::default();
@@ -40,7 +40,7 @@ where
         site_counts_from_record.fill(0);
 
         for (&allele, &mask) in site_gt.iter().zip(site_mask) {
-            if mask == 0 {
+            if !mask {
                 while site_counts_from_record.len() < (allele + 1) as usize {
                     site_counts_from_record.push(0);
                 }
