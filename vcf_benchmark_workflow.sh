@@ -13,7 +13,7 @@ uv sync
 mkdir -p data
 
 for file in genomes/*.vcf.gz; do
-   cargo r --release --bin basic_info -- $file >> data/basic_info.csv
+  cargo r --release --bin basic_info -- $file >> data/basic_info.csv
 
   cargo r --release --bin htslib_single -- $file >> data/timing_single.csv
   cargo r --release --bin htslib_parallel -- $file >> data/timing_parallel.csv
