@@ -7,7 +7,6 @@ use std::time::SystemTime;
 
 #[derive(Debug, Default)]
 pub struct Timers {
-    start: HashMap<&'static str, SystemTime>,
     total: HashMap<&'static str, u128>,
 }
 
@@ -20,9 +19,9 @@ impl Timers {
     where
         F: FnOnce() -> R,
     {
-        self.start.insert(bin, SystemTime::now());
+        let start = SystemTime::now();
         let r = func();
-        *self.total.entry(bin).or_insert(0) += self.start[bin].elapsed().unwrap().as_micros();
+        *self.total.entry(bin).or_insert(0) += start.elapsed().unwrap().as_micros();
         r
     }
 }
