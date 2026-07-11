@@ -7,14 +7,14 @@ from matplotlib.ticker import FixedLocator, FixedFormatter
 
 single = pl.read_csv("data/timing_single.csv", has_header=False,
                      new_columns=["program", "chr", "stat", "time_count_us", "time_stat_us"]).with_columns(
-    pl.col("time_count_us").add(pl.col("time_stat_us")).alias("time_us"))
+    pl.col("time_count_us").add(pl.col("time_stat_us")).alias("time_total_us"))
 parallel = pl.read_csv("data/timing_parallel.csv", has_header=False,
-                       new_columns=["program", "chr", "stat", "time_us"]).with_columns(
+                       new_columns=["program", "chr", "stat", "time_total_us"]).with_columns(
     pl.lit(None).alias("time_count_us"), pl.lit(None).alias("time_stat_us"))
 
 df = (pl.concat([
-    single.select(["program", "chr", "stat", "time_count_us", "time_stat_us", "time_us"]),
-    parallel.select(["program", "chr", "stat", "time_count_us", "time_stat_us", "time_us"])
+    single.select(["program", "chr", "stat", "time_count_us", "time_stat_us", "time_total_us"]),
+    parallel.select(["program", "chr", "stat", "time_count_us", "time_stat_us", "time_total_us"])
 ], how="vertical_relaxed")).with_columns(
     pl.col("chr").str.extract(r"(genomes/ALL\.chr)?([0-9]+)(\.phase3)?.*", 2).cast(pl.Int64),
     pl.col("stat").str.extract(r"[A-Za-z(]*([0-9.]+)\)*", 1).cast(pl.Float64)
@@ -50,7 +50,8 @@ renames = pl.DataFrame({
     "legend_order": [0, 1, 2, 3, 4, 5, 6, 7]
 })
 
-def plot_count_plus_diversity_time(raw_data, include_cond, ofile):
+
+def plot_time(raw_data, include_cond, bin, bin_name, ofile):
     sub = raw_data.filter(
         include_cond
     ).join(
@@ -62,14 +63,14 @@ def plot_count_plus_diversity_time(raw_data, include_cond, ofile):
             sub = sub.with_columns((pl.col(c) / 1_000_000).alias(c.removesuffix("_us") + "_sec"))
 
     sns_plot = sns.lineplot(sub, hue="program_new", x="n_sites",
-                            y="time_sec", style="program_new", markers=True, dashes=False,
+                            y=f"time_{bin}_sec", style="program_new", markers=True, dashes=False,
                             linewidth=3,
                             markersize=10)
 
     plt.xlim(left=10 ** 6)
     sns_plot.legend(title="Program")
     # sns_plot.set(xscale="log")
-    sns_plot.set(ylabel="Calculation time (seconds)")
+    sns_plot.set(ylabel=f"{bin_name} time (seconds)")
     sns_plot.set(xlabel="Number of sites")
 
     ticks = ["1e6", "2e6", "3e6", "4e6", "5e6", "6e6", "7e6"]
@@ -80,5 +81,7 @@ def plot_count_plus_diversity_time(raw_data, include_cond, ofile):
     plt.clf()
 
 
-plot_count_plus_diversity_time(df, pl.col("program").str.ends_with("_parallel").not_(), "vcf_stats_single.png")
-plot_count_plus_diversity_time(df, pl.col("program").str.ends_with("_parallel"), "vcf_stats_parallel.png")
+plot_time(df, pl.col("program").str.ends_with("_parallel").not_(), "total", "Total", "vcf_stats_single_total.png")
+plot_time(df, pl.col("program").str.ends_with("_parallel").not_(), "count", "Count", "vcf_stats_single_count.png")
+plot_time(df, pl.col("program").str.ends_with("_parallel").not_(), "stat", "Stat", "vcf_stats_single_stat.png")
+plot_time(df, pl.col("program").str.ends_with("_parallel"), "total", "Total", "vcf_stats_parallel.png")
