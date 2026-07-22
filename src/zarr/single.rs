@@ -1,7 +1,7 @@
 use clap::Parser;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
-use popgen::{AlleleCounts, SampleAlleleCounts};
+use popgen::{AlleleCounts, Count, SampleAlleleCounts};
 use popgen_oxide_correctness::Timers;
 use std::path::PathBuf;
 use std::sync::Arc;
