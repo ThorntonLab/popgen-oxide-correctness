@@ -70,7 +70,7 @@ fn main() {
 
                 let site = AlleleCounts::try_new(
                     &site_counts_from_record[..(highest_allele as usize + 1)],
-                    site_gt.len() as i32,
+                    site_gt.len() as Count,
                 )
                 .unwrap();
                 sac.add_site_from_counts(site);

@@ -1,5 +1,5 @@
 use clap::Parser;
-use popgen::AlleleCounts;
+use popgen::{AlleleCounts, Count};
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
 use std::path::PathBuf;
@@ -53,7 +53,7 @@ where
             .try_add_site(
                 AlleleCounts::try_new(
                     &site_counts_from_record[..(highest_allele as usize + 1)],
-                    site_gt.len() as i32,
+                    site_gt.len() as Count,
                 )
                 .unwrap(),
             )
