@@ -34,6 +34,16 @@ impl Index<&'_ str> for Timers {
     }
 }
 
+impl IntoIterator for Timers {
+    type Item = (&'static str, u128);
+
+    type IntoIter = std::collections::hash_map::IntoIter<&'static str, u128>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.total.into_iter()
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct MissingRate(usize, usize);
 
