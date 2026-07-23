@@ -3,7 +3,6 @@ import time
 
 class Timers:
     def __init__(self):
-        self.times = dict()
         self.totals = collections.defaultdict(int)
 
     def ctx(self, bin: str):
@@ -22,4 +21,4 @@ class TimersCtx:
         self.start = time.perf_counter_ns() // 1000
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        self.timers[self.bin] += time.perf_counter_ns() // 1000 - self.start
+        self.timers.totals[self.bin] += time.perf_counter_ns() // 1000 - self.start
