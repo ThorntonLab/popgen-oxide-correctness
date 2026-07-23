@@ -29,4 +29,4 @@ for chunk in chunks:
     with timers.ctx("stat"):
         pi += allel.mean_pairwise_difference(ac).sum()
 
-print("allel_", chr, f"Diversity({pi})", timers["count"], timers["stat"], sep=",")
+print("allel_single", chr, f"Diversity({pi})", timers["count"], timers["stat"], sep=",")

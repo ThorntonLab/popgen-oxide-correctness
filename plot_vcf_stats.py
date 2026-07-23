@@ -43,7 +43,7 @@ matplotlib.rcParams['figure.figsize'] = (8, 8)
 sns.set_palette("Set2_r", 2)
 
 renames = pl.DataFrame({
-    "program": ["allel_", "noodles_single", "htslib_single", "sgkit_", "zarr_single",
+    "program": ["allel_single", "noodles_single", "htslib_single", "sgkit_", "zarr_single",
                 "noodles_parallel", "htslib_parallel", "zarr_parallel"],
     "program_new": ["scikit-allel", "noodles (Rust)", "htslib-rust", "sgkit",
                     "Zarr-based (Rust)", "noodles (Rust)", "htslib-rust", "Zarr-based (Rust)"],
