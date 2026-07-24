@@ -66,7 +66,9 @@ where
                 match value {
                     Value::Genotype(genotype) => {
                         for entry in genotype.iter() {
-                            site_counts_from_record[entry.unwrap().0.unwrap()] += 1;
+                            if let Ok((Some(allele), _)) = entry {
+                                site_counts_from_record[allele] += 1;
+                            }
                         }
                     }
                     other => {
