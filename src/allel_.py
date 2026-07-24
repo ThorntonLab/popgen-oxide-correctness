@@ -22,11 +22,15 @@ timers = util.Timers()
 
 fields, samples, headers, chunks = allel.iter_vcf_chunks(str(args.path), fields=["calldata/GT"])
 pi = 0
-for chunk in chunks:
-    with timers.ctx("count"):
-        gt = allel.GenotypeArray(chunk[0]['calldata/GT'])
-        ac = gt.count_alleles()
-    with timers.ctx("stat"):
-        pi += allel.mean_pairwise_difference(ac).sum()
+while True:
+    try:
+        with timers.ctx("count"):
+            chunk = next(chunks)
+            gt = allel.GenotypeArray(chunk[0]['calldata/GT'])
+            ac = gt.count_alleles()
+        with timers.ctx("stat"):
+            pi += allel.mean_pairwise_difference(ac).sum()
+    except StopIteration:
+        break
 
 print("allel_single", chr, f"Diversity({pi})", timers["count"], timers["stat"], sep=",")
