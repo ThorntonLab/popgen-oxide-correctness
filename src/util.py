@@ -18,7 +18,7 @@ class TimersCtx:
         self.start = None
 
     def __enter__(self):
-        self.start = time.perf_counter_ns() // 1000
+        self.start = time.perf_counter_ns()
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        self.timers.totals[self.bin] += time.perf_counter_ns() // 1000 - self.start
+        self.timers.totals[self.bin] += (time.perf_counter_ns() - self.start) // 1000
