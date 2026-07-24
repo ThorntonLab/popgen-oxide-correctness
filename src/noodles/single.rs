@@ -60,7 +60,8 @@ fn main() {
                         match value {
                             Value::Genotype(genotype) => {
                                 for entry in genotype.iter() {
-                                    if let Ok((Some(allele), _)) = entry {
+                                    let entry = entry.unwrap();
+                                    if let (Some(allele), _) = entry {
                                         site_counts_from_record[allele] += 1;
                                     }
                                 }
