@@ -94,7 +94,7 @@ fn main() {
             let array_gt = array_gt.clone();
 
             std::thread::spawn(move || {
-                let mut site_counts_from_record = Vec::with_capacity(max_distinct_alleles);
+                let mut site_counts_from_record = vec![0; max_distinct_alleles];
 
                 for batch in rx {
                     let r = process_job(
