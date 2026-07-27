@@ -17,6 +17,7 @@ dependencies = [
     "seaborn",
     "tszip",
     "polars>=1.41.2",
+    "dask>=2026.6.0",
 ]
 
 [tool.uv]

@@ -11,6 +11,9 @@ os.environ["NUMEXPR_NUM_THREADS"] = "1"
 import sgkit as sg
 import xarray as xr
 import numpy as np
+import dask
+
+dask.config.set(scheduler="single-threaded")
 
 parser = argparse.ArgumentParser()
 parser.add_argument("path", type=pathlib.Path)
