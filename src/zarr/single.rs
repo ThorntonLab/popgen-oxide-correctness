@@ -19,23 +19,18 @@ fn main() {
 
     let store = Arc::new(zarrs::filesystem::FilesystemStore::new(&options.zarr).unwrap());
 
-    let mut site_counts_from_record = Vec::<popgen::Count>::default();
-
     let mut total = Diversity::default();
 
     let array_gt = Array::open(store.clone(), "/call_genotype").unwrap();
-    let array_masked = Array::open(store, "/call_genotype_mask").unwrap();
     // chunked by site
     let grid = array_gt.chunk_grid();
-    assert_eq!(
-        array_gt.chunk_grid().array_shape(),
-        array_masked.chunk_grid().array_shape()
-    );
-    assert_eq!(
-        array_gt.chunk_grid().grid_shape(),
-        array_masked.chunk_grid().grid_shape()
-    );
     let n_chunks = grid.grid_shape()[0];
+
+    let max_distinct_alleles = {
+        let array_variant_allele = Array::open(store.clone(), "/variant_allele").unwrap();
+        array_variant_allele.shape()[1] as usize
+    };
+    let mut site_counts_from_record = vec![0; max_distinct_alleles];
 
     let shape = grid.array_shape();
     let alleles_per_site = shape[1] as usize * shape[2] as usize;
@@ -47,22 +42,13 @@ fn main() {
             let chunk_gt = array_gt
                 .retrieve_chunk::<Vec<i8>>(&[chunk_i, 0, 0])
                 .unwrap();
-            let chunk_mask = array_masked
-                .retrieve_chunk::<Vec<bool>>(&[chunk_i, 0, 0])
-                .unwrap();
 
-            for (site_gt, site_mask) in chunk_gt
-                .chunks_exact(alleles_per_site)
-                .zip(chunk_mask.chunks_exact(alleles_per_site))
-            {
+            for site_gt in chunk_gt.chunks_exact(alleles_per_site) {
                 let mut highest_allele = 0;
                 site_counts_from_record.fill(0);
 
-                for (&allele, &mask) in site_gt.iter().zip(site_mask) {
-                    if !mask {
-                        while site_counts_from_record.len() < (allele + 1) as usize {
-                            site_counts_from_record.push(0);
-                        }
+                for &allele in site_gt {
+                    if allele > 0 {
                         site_counts_from_record[allele as usize] += 1;
                         highest_allele = highest_allele.max(allele);
                     }
