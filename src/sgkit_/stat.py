@@ -15,22 +15,23 @@ import dask
 
 dask.config.set(scheduler="single-threaded")
 
+import util
+
 parser = argparse.ArgumentParser()
 parser.add_argument("path", type=pathlib.Path)
 args = parser.parse_args()
 
 chr = args.path.parts[-1].removeprefix("ALL.chr").removesuffix(".phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz.zarr")
 
-times = [time.perf_counter_ns() // 1000]
+timers = util.Timers()
 
-ds = sg.load_dataset(args.path, consolidated=False)
-ds["sample_cohort"] = ("samples", np.zeros(ds.sizes["samples"], dtype=np.int32))
+with timers.ctx("count"):
+    ds = sg.load_dataset(args.path, consolidated=False)
+    ds["sample_cohort"] = ("samples", np.zeros(ds.sizes["samples"], dtype=np.int32))
 
-sg.count_cohort_alleles(ds)
-times.append(time.perf_counter_ns() // 1000)
+    sg.count_cohort_alleles(ds)
 
-pi = sg.diversity(ds)["stat_diversity"].values.sum()
-times.append(time.perf_counter_ns() // 1000)
+with timers.ctx("stat"):
+    pi = sg.diversity(ds)["stat_diversity"].values.sum()
 
-# print("sgkit_", chr, f"Diversity({pi})", *times, sep=",")
-print("sgkit_", chr, f"Diversity({pi})", times[1] - times[0], times[2] - times[1], sep=",")
+print("sgkit_", chr, f"Diversity({pi})", timers["count"], timers["stat"], sep=",")
