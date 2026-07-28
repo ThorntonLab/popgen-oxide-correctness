@@ -29,7 +29,7 @@ with timers.ctx("count"):
     ds = sg.load_dataset(args.path, consolidated=False)
     ds["sample_cohort"] = ("samples", np.zeros(ds.sizes["samples"], dtype=np.int32))
 
-    sg.count_cohort_alleles(ds)
+    ds = sg.count_cohort_alleles(ds)
 
 with timers.ctx("stat"):
     pi = sg.diversity(ds)["stat_diversity"].values.sum()
