@@ -15,7 +15,7 @@ import dask
 
 dask.config.set(scheduler="single-threaded")
 
-import util
+from .. import util
 
 parser = argparse.ArgumentParser()
 parser.add_argument("path", type=pathlib.Path)
