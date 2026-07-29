@@ -42,10 +42,14 @@ fn setup_sample_sets(ts: &tskit::TreeSequence) -> Vec<Vec<tskit::NodeId>> {
 fn get_site_counts_from_treefile(
     ts: &tskit::TreeSequence,
     sample_sets: &[Vec<tskit::NodeId>],
+    indices: &[usize],
 ) -> popgen::MultiSampleAlleleCounts {
     popgen::MultiSampleAlleleCounts::try_from_tree_sequence(
         ts,
-        sample_sets.iter().map(|v| v.iter().cloned()),
+        indices
+            .iter()
+            .cloned()
+            .map(|index| sample_sets[index].iter().cloned()),
         None,
     )
     .unwrap()
@@ -63,25 +67,47 @@ fn main() {
     let load_time = (post_load - pre_load).as_seconds_f64();
     let sample_sets = setup_sample_sets(&ts);
     let pre_counts = Utc::now();
-    let counts = get_site_counts_from_treefile(&ts, &sample_sets);
+
+    // f2
+    let counts = get_site_counts_from_treefile(&ts, &sample_sets, &[0, 1]);
     let post_counts = Utc::now();
-    let count_time = (post_counts - pre_counts).as_seconds_f64();
+    let f2_count_time = (post_counts - pre_counts).as_seconds_f64();
 
     let start = Utc::now();
     let fstats = get_fstatistics(&counts);
     let end = Utc::now();
-    let fstats_time = (end - start).as_seconds_f64();
+    let f2_fstats_time = (end - start).as_seconds_f64();
 
     let start = Utc::now();
     let f2 = fstats.f2(0, 1).unwrap();
     let end = Utc::now();
     let f2_time = (end - start).as_seconds_f64();
 
+    // f3
+    let pre_counts = Utc::now();
+    let counts = get_site_counts_from_treefile(&ts, &sample_sets, &[0, 1, 2]);
+    let post_counts = Utc::now();
+    let f3_count_time = (post_counts - pre_counts).as_seconds_f64();
+
+    let start = Utc::now();
+    let fstats = get_fstatistics(&counts);
+    let end = Utc::now();
+    let f3_fstats_time = (end - start).as_seconds_f64();
     let start = Utc::now();
     let f3 = fstats.f3(0, 1, 2).unwrap();
     let end = Utc::now();
     let f3_time = (end - start).as_seconds_f64();
 
+    // f4
+    let pre_counts = Utc::now();
+    let counts = get_site_counts_from_treefile(&ts, &sample_sets, &[0, 1, 2, 3]);
+    let post_counts = Utc::now();
+    let f4_count_time = (post_counts - pre_counts).as_seconds_f64();
+
+    let start = Utc::now();
+    let fstats = get_fstatistics(&counts);
+    let end = Utc::now();
+    let f4_fstats_time = (end - start).as_seconds_f64();
     let start = Utc::now();
     let f4 = fstats.f4(0, 1, 2, 3).unwrap();
     let end = Utc::now();
@@ -103,7 +129,7 @@ fn main() {
         ts.tables().sequence_length(),
         sample_sets[0].len(),
         f2,
-        count_time,
+        f2_count_time,
         ts.num_trees().as_usize(),
         ts.sites().num_rows().as_usize(),
         ts.mutations().num_rows().as_usize()
@@ -113,7 +139,7 @@ fn main() {
         ts.tables().sequence_length(),
         sample_sets[0].len(),
         f2,
-        f2_time + fstats_time,
+        f2_time + f2_fstats_time,
         ts.num_trees().as_usize(),
         ts.sites().num_rows().as_usize(),
         ts.mutations().num_rows().as_usize()
@@ -133,7 +159,7 @@ fn main() {
         ts.tables().sequence_length(),
         sample_sets[0].len(),
         f3,
-        count_time,
+        f3_count_time,
         ts.num_trees().as_usize(),
         ts.sites().num_rows().as_usize(),
         ts.mutations().num_rows().as_usize()
@@ -143,7 +169,7 @@ fn main() {
         ts.tables().sequence_length(),
         sample_sets[0].len(),
         f3,
-        f3_time + fstats_time,
+        f3_time + f3_fstats_time,
         ts.num_trees().as_usize(),
         ts.sites().num_rows().as_usize(),
         ts.mutations().num_rows().as_usize()
@@ -163,7 +189,7 @@ fn main() {
         ts.tables().sequence_length(),
         sample_sets[0].len(),
         f4,
-        count_time,
+        f4_count_time,
         ts.num_trees().as_usize(),
         ts.sites().num_rows().as_usize(),
         ts.mutations().num_rows().as_usize()
@@ -173,7 +199,7 @@ fn main() {
         ts.tables().sequence_length(),
         sample_sets[0].len(),
         f4,
-        f4_time + fstats_time,
+        f4_time + f4_fstats_time,
         ts.num_trees().as_usize(),
         ts.sites().num_rows().as_usize(),
         ts.mutations().num_rows().as_usize()
