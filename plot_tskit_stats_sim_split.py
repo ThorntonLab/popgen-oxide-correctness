@@ -33,4 +33,5 @@ g.set_axis_labels("Sequence length (bp)", "Total time (seconds)")
 titlelist = ["f2", "f3", "f4"]
 for idx, ax in enumerate(g.axes.flat):
     ax.set_title(titlelist[idx])
+g.tight_layout()
 plt.savefig("tskit_sim_split_perf.png")
