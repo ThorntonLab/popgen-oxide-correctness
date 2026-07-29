@@ -58,17 +58,21 @@ for genome_len in [1e4, 1e5, 1e6, 5e6, 1e7, 5e7, 1e8]:
     # Ultimately this is due to https://github.com/tskit-dev/tskit/issues/2919.
     ts = msprime.sim_mutations(
         ts, random_seed=rng_seed, rate=1.2e-8, discrete_genome=False)
-    for num_samples in [100, 1000, 10000]:
-        samples = []
-        population = ts.tables.nodes.population
-        flags = ts.tables.nodes.flags
-        for i in [1, 2, 3, 4]:  # integer ids of all daughter demes
-            w = np.where((population == i) & (
-                flags & tskit.NODE_IS_SAMPLE))[0]
-            assert len(w) == 2*2500  # 2x the size of each daughter deme..
-            samples.extend(w[0:num_samples//4])
-        assert len(samples) == num_samples, f"{len(samples)} != {num_samples}"
-        ts_samples = ts.simplify(samples=samples)
-        final_treefile = f"msprime_split_output/msprime_multi_deme_output_len{
-            int(genome_len)}_n{num_samples}.trees"
-        ts_samples.dump(final_treefile)
+    num_samples = 2500
+    final_treefile = f"msprime_split_output/msprime_multi_deme_output_len{
+        int(genome_len)}_n{num_samples}.trees"
+    ts.dump(final_treefile)
+    # for num_samples in [100, 1000, 10000]:
+    #     samples = []
+    #     population = ts.tables.nodes.population
+    #     flags = ts.tables.nodes.flags
+    #     for i in [1, 2, 3, 4]:  # integer ids of all daughter demes
+    #         w = np.where((population == i) & (
+    #             flags & tskit.NODE_IS_SAMPLE))[0]
+    #         assert len(w) == 2*2500  # 2x the size of each daughter deme..
+    #         samples.extend(w[0:num_samples//4])
+    #     assert len(samples) == num_samples, f"{len(samples)} != {num_samples}"
+    #     ts_samples = ts.simplify(samples=samples)
+    #     final_treefile = f"msprime_split_output/msprime_multi_deme_output_len{
+    #         int(genome_len)}_n{num_samples}.trees"
+    #     ts_samples.dump(final_treefile)

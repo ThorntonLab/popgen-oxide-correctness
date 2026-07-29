@@ -17,9 +17,7 @@ statistics = ["f2", "f3", "f4"]
 raw_data = pandas.read_csv("tskit_sim_split_perf.txt", sep=" ")
 
 total_time = raw_data.groupby(
-    ["software", "sequence_length", "num_samples", "stat_name", "num_sites"], as_index=False).agg({"time": "sum"})
-
-total_time = total_time[total_time["num_samples"] == 2500]
+    ["software", "sequence_length", "stat_name", "num_sites"], as_index=False).agg({"time": "sum"})
 
 print(total_time)
 # sns_plot = sns.lineplot(total_time, hue="software", x="sequence_length",
