@@ -26,12 +26,12 @@ chr = args.path.parts[-1].removeprefix("ALL.chr").removesuffix(".phase3_shapeit2
 timers = util.Timers()
 
 with timers.ctx("count"):
-    ds = sg.load_dataset(args.path, consolidated=False)
+    ds = sg.load_dataset(args.path)
     ds["sample_cohort"] = ("samples", np.zeros(ds.sizes["samples"], dtype=np.int32))
 
-    ds = sg.count_cohort_alleles(ds)
+    ac = sg.count_cohort_alleles(ds, merge=False).compute()
 
 with timers.ctx("stat"):
-    pi = sg.diversity(ds)["stat_diversity"].values.sum()
+    pi = sg.diversity(ac)["stat_diversity"].values.sum()
 
 print("sgkit_", chr, f"Diversity({pi})", timers["count"], timers["stat"], sep=",")
