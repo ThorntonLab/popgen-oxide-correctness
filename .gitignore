@@ -10,3 +10,5 @@ profile*.pdf
 genomes/
 data/
 *.png
+*.zarr/
+
