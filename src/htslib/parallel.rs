@@ -4,7 +4,6 @@ use popgen::stats::Diversity;
 use popgen::stats::UnpolarisedSiteStat;
 use popgen::traits::TryReduce;
 use popgen_oxide_correctness::Timers;
-use rust_htslib::bcf::record::GenotypeAllele;
 use rust_htslib::bcf::{HeaderRecord, Read};
 use rust_htslib::htslib;
 use std::collections::HashMap;

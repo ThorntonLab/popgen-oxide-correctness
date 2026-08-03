@@ -81,9 +81,11 @@ fn main() {
                     }
                 }
 
-                let site =
-                    AlleleCounts::try_new(&site_counts_from_record[..num_alleles], total_alleles as i64)
-                        .unwrap();
+                let site = AlleleCounts::try_new(
+                    &site_counts_from_record[..num_alleles],
+                    total_alleles as i64,
+                )
+                .unwrap();
 
                 sac.add_site_from_counts(site);
             }

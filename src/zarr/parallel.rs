@@ -2,12 +2,11 @@ use clap::Parser;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
 use popgen::{AlleleCounts, Count};
+use popgen_oxide_correctness::Timers;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::SystemTime;
 use zarrs::array::Array;
 use zarrs::filesystem::FilesystemStore;
-use popgen_oxide_correctness::Timers;
 
 #[derive(Debug)]
 struct Job {
