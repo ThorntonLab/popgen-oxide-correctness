@@ -5,7 +5,6 @@ use popgen::traits::TryReduce;
 use popgen::{AlleleCounts, SampleAlleleCounts};
 use popgen_oxide_correctness::Timers;
 use rust_htslib::bcf::Read;
-use rust_htslib::bcf::record::GenotypeAllele;
 use rust_htslib::htslib;
 use std::path::PathBuf;
 use std::{ptr, slice};
@@ -71,20 +70,19 @@ fn main() {
                 .chunks(unsafe { fmt_inner.as_ref_unchecked().n as usize })
                 .map(|s| s.split(|v| *v == i32::MIN + 1).next().unwrap());
 
-                let mut total_alleles = 0;
+                let total_alleles = it.len();
                 for sample in it {
                     for allele in sample {
-                        let gta = GenotypeAllele::from(*allele);
-                        // Filter out missing genotypes
-                        if let GenotypeAllele::Phased(ind) | GenotypeAllele::Unphased(ind) = gta {
-                            site_counts_from_record[ind as usize] += 1;
+                        match allele {
+                            0b00 => {}
+                            0b11 => {}
+                            a => site_counts_from_record[((a >> 1) - 1) as usize] += 1,
                         }
-                        total_alleles += 1;
                     }
                 }
 
                 let site =
-                    AlleleCounts::try_new(&site_counts_from_record[..num_alleles], total_alleles)
+                    AlleleCounts::try_new(&site_counts_from_record[..num_alleles], total_alleles as i64)
                         .unwrap();
 
                 sac.add_site_from_counts(site);
