@@ -24,15 +24,15 @@ fn main() {
         .build_from_path(&options.vcf)
         .expect("Error opening file.");
 
-    let header = bcf.read_header().unwrap();
+    let total = timers.time("all", || {
+        let header = bcf.read_header().unwrap();
 
-    let mut site_counts_from_record = Vec::<popgen::Count>::default();
-    let mut total = Diversity::default();
+        let mut site_counts_from_record = Vec::<popgen::Count>::default();
+        let mut total = Diversity::default();
 
-    let ploidy = 2;
+        let ploidy = 2;
 
-    for chunk in &bcf.records().chunks(1000) {
-        let sac = timers.time("count", || {
+        for chunk in &bcf.records().chunks(1000) {
             let mut sac = SampleAlleleCounts::default();
 
             for record_result in chunk {
@@ -83,22 +83,18 @@ fn main() {
                 sac.add_site_from_counts(site);
             }
 
-            sac
-        });
-
-        timers.time("stat", || {
             total = total
                 .try_reduce(Diversity::try_from_iter_sites(sac.iter()).unwrap())
                 .unwrap()
-        });
-    }
+        }
+        total
+    });
 
     println!(
-        "{},{},{:?},{},{}",
+        "{},{},{:?},{}",
         env!("CARGO_BIN_NAME"),
         options.vcf.display(),
         total,
-        timers["count"],
-        timers["stat"],
+        timers["all"],
     );
 }

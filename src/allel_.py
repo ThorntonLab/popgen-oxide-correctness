@@ -20,17 +20,16 @@ chr = args.path.parts[-1].removeprefix("ALL.chr").removesuffix(".phase3_shapeit2
 
 timers = util.Timers()
 
-fields, samples, headers, chunks = allel.iter_vcf_chunks(str(args.path), fields=["calldata/GT"])
-pi = 0
-while True:
-    try:
-        with timers.ctx("count"):
+with timers.ctx("all"):
+    fields, samples, headers, chunks = allel.iter_vcf_chunks(str(args.path), fields=["calldata/GT"])
+    pi = 0
+    while True:
+        try:
             chunk = next(chunks)
             gt = allel.GenotypeArray(chunk[0]['calldata/GT'])
             ac = gt.count_alleles()
-        with timers.ctx("stat"):
             pi += allel.mean_pairwise_difference(ac).sum()
-    except StopIteration:
-        break
+        except StopIteration:
+            break
 
-print("allel_single", chr, f"Diversity({pi})", timers["count"], timers["stat"], sep=",")
+print("allel_single", chr, f"Diversity({pi})", timers["all"], sep=",")

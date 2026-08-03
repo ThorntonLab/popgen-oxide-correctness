@@ -20,15 +20,15 @@ fn main() {
     let options = Options::parse();
     let mut timers = Timers::new();
 
-    let mut bcf =
-        rust_htslib::bcf::IndexedReader::from_path(&options.vcf).expect("Error opening file.");
+    let total = timers.time("all", || {
+        let mut bcf =
+            rust_htslib::bcf::IndexedReader::from_path(&options.vcf).expect("Error opening file.");
 
-    let mut gt_buf = (ptr::null_mut(), 0);
-    let mut site_counts_from_record = Vec::<popgen::Count>::default();
-    let mut total = Diversity::default();
+        let mut gt_buf = (ptr::null_mut(), 0);
+        let mut site_counts_from_record = Vec::<popgen::Count>::default();
+        let mut total = Diversity::default();
 
-    for chunk in &bcf.records().chunks(1000) {
-        let sac = timers.time("count", || {
+        for chunk in &bcf.records().chunks(1000) {
             let mut sac = SampleAlleleCounts::default();
 
             for record_result in chunk {
@@ -90,22 +90,19 @@ fn main() {
                 sac.add_site_from_counts(site);
             }
 
-            sac
-        });
-
-        timers.time("stat", || {
             total = total
                 .try_reduce(Diversity::try_from_iter_sites(sac.iter()).unwrap())
                 .unwrap()
-        });
-    }
+        }
+
+        total
+    });
 
     println!(
-        "{},{},{:?},{},{}",
+        "{},{},{:?},{}",
         env!("CARGO_BIN_NAME"),
         options.vcf.display(),
         total,
-        timers["count"],
-        timers["stat"],
+        timers["all"],
     );
 }
