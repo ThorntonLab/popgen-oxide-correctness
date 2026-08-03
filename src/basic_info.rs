@@ -16,7 +16,7 @@ fn main() {
     let chr_no = fname
         .strip_prefix("ALL.chr")
         .unwrap()
-        .strip_suffix(".phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz")
+        .strip_suffix(".phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz.zarr")
         .unwrap()
         .to_owned();
 
