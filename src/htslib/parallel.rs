@@ -66,8 +66,9 @@ where
             .chunks(unsafe { fmt_inner.as_ref_unchecked().n as usize })
             .map(|s| s.split(|v| *v == i32::MIN + 1).next().unwrap());
 
-        let total_alleles = it.len();
+        let mut total_alleles = 0;
         for sample in it {
+            total_alleles += sample.len();
             for allele in sample {
                 match allele {
                     0b00 => {}
