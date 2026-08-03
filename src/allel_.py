@@ -10,7 +10,7 @@ os.environ["NUMEXPR_NUM_THREADS"] = "1"
 
 import allel
 
-import util
+from . import util
 
 parser = argparse.ArgumentParser()
 parser.add_argument("path", type=pathlib.Path)
