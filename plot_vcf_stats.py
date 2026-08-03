@@ -23,7 +23,7 @@ df = (pl.concat([
 df = df.with_columns(
     pl.col("stat").std().over(pl.col("chr")).alias("stat_std"),
     pl.col("stat").mean().over(pl.col("chr")).alias("stat_mean")
-).join(pl.read_csv("data/basic_info.csv", has_header=False, new_columns=["chr", "n_sites", "n_variants"]), on="chr")
+).join(pl.read_csv("data/basic_info.csv", has_header=False, new_columns=["chr", "n_sites", "n_samples", "ploidy"]), on="chr")
 
 df.write_csv("data/cleaned_reference.csv")
 

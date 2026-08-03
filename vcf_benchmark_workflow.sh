@@ -13,8 +13,6 @@ uv sync
 mkdir -p data
 
 for file in genomes/*.vcf.gz; do
-  cargo r --release --bin basic_info -- $file >> data/basic_info.csv
-
   cargo r --release --bin htslib_single -- $file >> data/timing_single.csv
   cargo r --release --bin htslib_parallel -- $file >> data/timing_parallel.csv
   cargo r --release --bin noodles_single -- $file >> data/timing_single.csv
@@ -28,6 +26,7 @@ for file in genomes/*.vcf.gz; do
 done
 
 for file in genomes/*.zarr; do
+  cargo r --release --bin basic_info -- $file >> data/basic_info.csv
   cargo r --release --bin zarr_single -- $file >> data/timing_single.csv
   cargo r --release --bin zarr_parallel -- $file >> data/timing_parallel.csv
   uv run -m src.sgkit_.stat -- $file >> data/timing_single.csv
