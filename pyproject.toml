@@ -18,6 +18,7 @@ dependencies = [
     "tszip",
     "polars>=1.41.2",
     "dask>=2026.6.0",
+    "pg-gpu>=0.1.0",
 ]
 
 [tool.uv]
