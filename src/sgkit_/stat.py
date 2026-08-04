@@ -27,7 +27,7 @@ chr = args.path.parts[-1].removeprefix("ALL.chr").removesuffix(".phase3_shapeit2
 timers = util.Timers()
 
 with timers.ctx("all"):
-    ds = sg.load_dataset(args.path)
+    ds = sg.load_dataset(args.path, consolidated=False)
     ds["sample_cohort"] = ("samples", np.zeros(ds.sizes["samples"], dtype=np.int32))
 
     # allow sgkit to lazily do counts
