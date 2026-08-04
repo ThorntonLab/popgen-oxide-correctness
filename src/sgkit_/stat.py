@@ -1,36 +1,28 @@
 import argparse
 import os
 import pathlib
+import time
 
-parser = argparse.ArgumentParser()
-parser.add_argument("path", type=pathlib.Path)
-parser.add_argument("--single", action="store_true")
-args = parser.parse_args()
-
-if args.single:
-    os.environ["OPENBLAS_NUM_THREADS"] = "1"
-    os.environ["MKL_NUM_THREADS"] = "1"
-    os.environ["OMP_NUM_THREADS"] = "1"
-    os.environ["NUMEXPR_NUM_THREADS"] = "1"
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["NUMEXPR_NUM_THREADS"] = "1"
 
 import sgkit as sg
 import numpy as np
-import dask
 
-if args.single:
-    dask.config.set(scheduler="single-threaded")
-
-from .. import util
+parser = argparse.ArgumentParser()
+parser.add_argument("path", type=pathlib.Path)
+args = parser.parse_args()
 
 chr = args.path.parts[-1].removeprefix("ALL.chr").removesuffix(".phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz.zarr")
 
-timers = util.Timers()
+times = [time.monotonic_ns()]
 
-with timers.ctx("all"):
-    ds = sg.load_dataset(args.path, consolidated=False)
-    ds["sample_cohort"] = ("samples", np.zeros(ds.sizes["samples"], dtype=np.int32))
+ds = sg.load_dataset(args.path, consolidated=False)
+ds["sample_cohort"] = ("samples", np.zeros(ds.sizes["samples"], dtype=np.int32))
 
-    # allow sgkit to lazily do counts
-    pi = sg.diversity(ds)["stat_diversity"].values.sum()
+pi = sg.diversity(ds)["stat_diversity"].values.sum()
+times.append(time.monotonic_ns())
 
-print("sgkit_", chr, f"Diversity({pi})", timers["all"], sep=",")
+print("sgkit_", chr, f"Diversity({pi})", times[1] - times[0], sep=",")
