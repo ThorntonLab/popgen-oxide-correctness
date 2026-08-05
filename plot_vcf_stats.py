@@ -44,10 +44,10 @@ sns.set_palette("Set2_r", 2)
 
 renames = pl.DataFrame({
     "program": ["allel_single", "noodles_single", "htslib_single", "sgkit_", "zarr_single",
-                "noodles_parallel", "htslib_parallel", "zarr_parallel"],
+                "noodles_parallel", "htslib_parallel", "pg_gpu_parallel", "zarr_parallel"],
     "program_new": ["scikit-allel (Python)", "noodles (Rust)", "htslib (Rust)", "sgkit (Python)",
-                    "Zarr-based (Rust)", "noodles (Rust)", "htslib (Rust)", "Zarr-based (Rust)"],
-    "legend_order": [0, 1, 2, 3, 4, 5, 6, 7]
+                    "Zarr-based (Rust)", "noodles (Rust)", "htslib (Rust)", "pg_gpu (Python)", "Zarr-based (Rust)"],
+    "legend_order": [0, 1, 2, 3, 4, 5, 6, 7, 8]
 })
 
 

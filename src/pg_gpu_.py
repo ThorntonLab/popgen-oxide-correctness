@@ -23,4 +23,4 @@ with timers.ctx("all"):
         for left, right, chunk in hm.iter_gpu_chunks():
             pi += diversity.pi(chunk, span_normalize=False)
 
-print("pg_gpu", chr, f"Diversity({pi})", timers["all"], sep=",")
+print("pg_gpu_parallel", chr, f"Diversity({pi})", timers["all"], sep=",")
