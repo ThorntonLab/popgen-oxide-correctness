@@ -25,7 +25,7 @@ times = [time.monotonic_ns()]
 ds = sg.load_dataset(args.path, consolidated=False)
 ds["sample_cohort"] = ("samples", np.zeros(ds.sizes["samples"], dtype=np.int32))
 
-pi = sg.diversity(ds)["stat_diversity"].sum()
+pi = sg.diversity(ds)["stat_diversity"].sum().item()
 times.append(time.monotonic_ns())
 
 print("sgkit_", chr, f"Diversity({pi})", (times[1] - times[0]) // 1000, sep=",")
