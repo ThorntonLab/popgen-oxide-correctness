@@ -27,7 +27,11 @@ for file in genomes/*.vcf.gz; do
 done
 
 for file in genomes/*.zarr; do
-  cargo r --release --bin basic_info -- $file >> data/basic_info.csv
+  if [ ! -f data/basic_info.csv ]; then
+    uv run -m src.sgkit_.to_zarr -- $file
+    cargo r --release --bin basic_info -- $file >> data/basic_info.csv
+  fi
+
   cargo r --release --bin zarr_single -- $file >> data/timing_single.csv
   cargo r --release --bin zarr_parallel -- $file >> data/timing_parallel.csv
   taskset -c 1 uv run -m src.sgkit_.stat -- --single $file >> data/timing_single.csv
