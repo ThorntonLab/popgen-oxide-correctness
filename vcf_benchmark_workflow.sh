@@ -34,7 +34,7 @@ for file in genomes/*.zarr; do
 
   cargo r --release --bin zarr_single -- $file >> data/timing_single.csv
   cargo r --release --bin zarr_parallel -- $file >> data/timing_parallel.csv
-  taskset -c 1 uv run -m src.sgkit_.stat -- --single $file >> data/timing_single.csv
+  taskset -c 1 uv run -m src.sgkit_.stat --single $file >> data/timing_single.csv
   uv run -m src.sgkit_.stat -- $file >> data/timing_parallel.csv
   uv run -m src.pg_gpu_ -- $file >> data/timing_parallel.csv
 done
