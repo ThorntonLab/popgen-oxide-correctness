@@ -1,6 +1,5 @@
 import matplotlib
 import matplotlib.pyplot as plt
-import numpy as np
 import polars as pl
 import seaborn as sns
 from matplotlib.ticker import FixedLocator, FixedFormatter
@@ -21,7 +20,8 @@ df = (pl.concat([
 df = df.with_columns(
     pl.col("stat").std().over(pl.col("chr")).alias("stat_std"),
     pl.col("stat").mean().over(pl.col("chr")).alias("stat_mean")
-).join(pl.read_csv("data/basic_info.csv", has_header=False, new_columns=["chr", "n_sites", "n_samples", "ploidy"]), on="chr")
+).join(pl.read_csv("data/basic_info.csv", has_header=False, new_columns=["chr", "n_sites", "n_samples", "ploidy"]),
+       on="chr")
 
 df.write_csv("data/cleaned_reference.csv")
 
@@ -43,10 +43,30 @@ matplotlib.rcParams['figure.figsize'] = (8, 8)
 sns.set_palette("Set2_r", 2)
 
 renames = pl.DataFrame({
-    "program": ["allel_single", "noodles_single", "htslib_single", "sgkit_single", "zarr_single",
-                "noodles_parallel", "sgkit_parallel", "htslib_parallel", "pg_gpu_parallel", "zarr_parallel"],
-    "program_new": ["scikit-allel (Python)", "noodles (Rust)", "htslib (Rust)", "sgkit (Python)",
-                    "Zarr-based (Rust)", "noodles (Rust)", "htslib (Rust)", "pg_gpu (Python)", "Zarr-based (Rust)", "sgkit (Python)"],
+    "program": [
+        "allel_single",
+        "noodles_single",
+        "htslib_single",
+        "sgkit_single",
+        "zarr_single",
+        "noodles_parallel",
+        "sgkit_parallel",
+        "htslib_parallel",
+        "pg_gpu_parallel",
+        "zarr_parallel",
+    ],
+    "program_new": [
+        "scikit-allel (Python)",
+        "noodles (Rust)",
+        "htslib (Rust)",
+        "sgkit (Python)",
+        "Zarr-based (Rust)",
+        "noodles (Rust)",
+        "sgkit (Python)",
+        "htslib (Rust)",
+        "pg_gpu (Python)",
+        "Zarr-based (Rust)",
+    ],
     "legend_order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 })
 
