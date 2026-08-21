@@ -40,8 +40,6 @@ font = {  # 'family': 'normal',
 matplotlib.rc('font', **font)
 matplotlib.rcParams['figure.figsize'] = (8, 8)
 
-sns.set_palette("Set2_r", 2)
-
 renames = pl.DataFrame({
     "program": [
         "allel_single",
@@ -70,6 +68,14 @@ renames = pl.DataFrame({
     "legend_order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 })
 
+palette_colors = sns.color_palette("Set2_r").as_hex()
+progs = renames["program_new", "legend_order"].sort(by="legend_order")["program_new"].unique()
+palette = dict()
+for p, c in zip(progs.to_list(), palette_colors):
+    palette[p] = c
+
+print(palette)
+
 
 def plot_time(raw_data, include_cond, bin, bin_name, ofile):
     sub = raw_data.filter(
@@ -85,7 +91,8 @@ def plot_time(raw_data, include_cond, bin, bin_name, ofile):
     sns_plot = sns.lineplot(sub, hue="program_new", x="n_sites",
                             y=f"time_{bin}_sec", style="program_new", markers=True, dashes=False,
                             linewidth=3,
-                            markersize=10)
+                            markersize=10,
+                            palette=palette)
 
     plt.xlim(left=10 ** 6)
     sns_plot.legend(title="Program")
