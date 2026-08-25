@@ -26,3 +26,6 @@ environments = [
     "sys_platform == 'darwin'",
     "sys_platform == 'linux'",
 ]
+
+[tool.uv.sources]
+pg-gpu = { git = "https://github.com/kr-colab/pg_gpu", rev = "da6beb84a616181fcc6fb3efec751d30d1cc8ba9" }
