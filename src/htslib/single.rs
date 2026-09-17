@@ -2,7 +2,7 @@ use clap::Parser;
 use itertools::Itertools;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
-use popgen::{AlleleCounts, SampleAlleleCounts};
+use popgen::{Count, SampleAlleleCounts};
 use popgen_oxide_correctness::Timers;
 use rust_htslib::bcf::Read;
 use rust_htslib::htslib;
@@ -28,7 +28,7 @@ fn main() {
         let mut total = Diversity::default();
 
         for chunk in &bcf.records().chunks(1000) {
-            let mut sac = SampleAlleleCounts::default();
+            let mut sac = SampleAlleleCounts::of_empty_populations(1);
 
             for record_result in chunk {
                 let record = record_result.unwrap();
@@ -82,17 +82,19 @@ fn main() {
                     }
                 }
 
-                let site = AlleleCounts::try_new(
-                    &site_counts_from_record[..num_alleles],
-                    total_alleles as i64,
-                )
+                sac.extend_populations_from_site(|_| {
+                    (
+                        &site_counts_from_record[..num_alleles],
+                        total_alleles as Count,
+                    )
+                })
                 .unwrap();
-
-                sac.add_site_from_counts(site);
             }
 
             total = total
-                .try_reduce(Diversity::try_from_iter_sites(sac.iter()).unwrap())
+                .try_reduce(
+                    Diversity::try_from_iter_sites(sac.iter_population(0).unwrap()).unwrap(),
+                )
                 .unwrap()
         }
 

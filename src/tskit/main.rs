@@ -27,7 +27,7 @@ fn get_site_counts_from_treefile(ts: &tskit::TreeSequence) -> popgen::SampleAlle
 }
 
 fn diversity(counts: &popgen::SampleAlleleCounts) -> popgen::stats::Diversity {
-    popgen::stats::Diversity::try_from_iter_sites(counts.iter()).unwrap()
+    popgen::stats::Diversity::try_from_iter_sites(counts.iter_population(0).unwrap()).unwrap()
 }
 
 fn main() {

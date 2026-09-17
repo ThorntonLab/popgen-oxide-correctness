@@ -4,9 +4,9 @@ use noodles::vcf::variant::record::AlternateBases;
 use noodles::vcf::variant::record::samples::Sample;
 use noodles::vcf::variant::record::samples::keys::key;
 use noodles::vcf::variant::record::samples::series::Value;
+use popgen::SampleAlleleCounts;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
-use popgen::{AlleleCounts, SampleAlleleCounts};
 use popgen_oxide_correctness::Timers;
 use std::path::PathBuf;
 
@@ -33,7 +33,7 @@ fn main() {
         let ploidy = 2;
 
         for chunk in &bcf.records().chunks(1000) {
-            let mut sac = SampleAlleleCounts::default();
+            let mut sac = SampleAlleleCounts::of_empty_populations(1);
 
             for record_result in chunk {
                 let record = record_result.unwrap();
@@ -77,14 +77,11 @@ fn main() {
                     };
                 }
 
-                let site =
-                    AlleleCounts::try_new(&site_counts_from_record[..num_alleles], total_alleles)
-                        .unwrap();
-                sac.add_site_from_counts(site);
+                sac.extend_populations_from_site(|_| (&site_counts_from_record[..num_alleles], total_alleles)).unwrap();
             }
 
             total = total
-                .try_reduce(Diversity::try_from_iter_sites(sac.iter()).unwrap())
+                .try_reduce(Diversity::try_from_iter_sites(sac.iter_population(0).unwrap()).unwrap())
                 .unwrap()
         }
         total

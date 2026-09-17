@@ -1,7 +1,7 @@
 use clap::Parser;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
-use popgen::{AlleleCounts, Count, SampleAlleleCounts};
+use popgen::{Count, SampleAlleleCounts};
 use popgen_oxide_correctness::Timers;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -37,7 +37,7 @@ fn main() {
         let alleles_per_site = shape[1] as usize * shape[2] as usize;
 
         for chunk_i in 0..n_chunks {
-            let mut sac = SampleAlleleCounts::default();
+            let mut sac = SampleAlleleCounts::of_empty_populations(1);
 
             let chunk_gt = array_gt
                 .retrieve_chunk::<Vec<i8>>(&[chunk_i, 0, 0])
@@ -54,16 +54,19 @@ fn main() {
                     }
                 }
 
-                let site = AlleleCounts::try_new(
-                    &site_counts_from_record[..(highest_allele as usize + 1)],
-                    site_gt.len() as Count,
-                )
+                sac.extend_populations_from_site(|_| {
+                    (
+                        &site_counts_from_record[..(highest_allele as usize + 1)],
+                        site_gt.len() as Count,
+                    )
+                })
                 .unwrap();
-                sac.add_site_from_counts(site);
             }
 
             total = total
-                .try_reduce(Diversity::try_from_iter_sites(sac.iter()).unwrap())
+                .try_reduce(
+                    Diversity::try_from_iter_sites(sac.iter_population(0).unwrap()).unwrap(),
+                )
                 .unwrap()
         }
 
