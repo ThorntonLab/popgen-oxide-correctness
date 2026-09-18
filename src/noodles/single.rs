@@ -33,7 +33,7 @@ fn main() {
         let ploidy = 2;
 
         for chunk in &bcf.records().chunks(1000) {
-            let mut sac = SampleAlleleCounts::of_empty_populations(1);
+            let mut sac = SampleAlleleCounts::of_empty_sample_sets(1);
 
             for record_result in chunk {
                 let record = record_result.unwrap();
@@ -77,11 +77,11 @@ fn main() {
                     };
                 }
 
-                sac.extend_populations_from_site(|_| (&site_counts_from_record[..num_alleles], total_alleles)).unwrap();
+                sac.extend_sample_sets_from_site(|_| (&site_counts_from_record[..num_alleles], total_alleles)).unwrap();
             }
 
             total = total
-                .try_reduce(Diversity::try_from_iter_sites(sac.iter_population(0).unwrap()).unwrap())
+                .try_reduce(Diversity::try_from_iter_sites(sac.iter_sample_set(0).unwrap()).unwrap())
                 .unwrap()
         }
         total

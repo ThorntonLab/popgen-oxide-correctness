@@ -37,7 +37,7 @@ fn main() {
         let alleles_per_site = shape[1] as usize * shape[2] as usize;
 
         for chunk_i in 0..n_chunks {
-            let mut sac = SampleAlleleCounts::of_empty_populations(1);
+            let mut sac = SampleAlleleCounts::of_empty_sample_sets(1);
 
             let chunk_gt = array_gt
                 .retrieve_chunk::<Vec<i8>>(&[chunk_i, 0, 0])
@@ -54,7 +54,7 @@ fn main() {
                     }
                 }
 
-                sac.extend_populations_from_site(|_| {
+                sac.extend_sample_sets_from_site(|_| {
                     (
                         &site_counts_from_record[..(highest_allele as usize + 1)],
                         site_gt.len() as Count,
@@ -65,7 +65,7 @@ fn main() {
 
             total = total
                 .try_reduce(
-                    Diversity::try_from_iter_sites(sac.iter_population(0).unwrap()).unwrap(),
+                    Diversity::try_from_iter_sites(sac.iter_sample_set(0).unwrap()).unwrap(),
                 )
                 .unwrap()
         }

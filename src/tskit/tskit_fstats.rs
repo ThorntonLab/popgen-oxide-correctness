@@ -17,7 +17,7 @@ fn read_treefile(treefile: &str) -> tskit::TreeSequence {
 // (basic) logic that we do in the Python
 // version.
 fn setup_sample_sets(ts: &tskit::TreeSequence) -> Vec<Vec<tskit::NodeId>> {
-    // Get the ids of all populations
+    // Get the ids of all sample_sets
     // that have sample nodes
     let mut pop_ids = vec![];
     for n in ts.node_iter() {
@@ -56,7 +56,7 @@ fn get_site_counts_from_treefile(
 }
 
 fn get_fstatistics(counts: &popgen::SampleAlleleCounts) -> popgen::stats::FStatistics {
-    popgen::stats::FStatistics::try_from_populations(counts, |_: usize| Some(1.)).unwrap()
+    popgen::stats::FStatistics::try_from_sample_sets(counts, |_: usize| Some(1.)).unwrap()
 }
 
 fn main() {
