@@ -1513,7 +1513,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 [[package]]
 name = "popgen"
 version = "0.1.0"
-source = "git+https://www.github.com/thorntonlab/popgen-oxide.git?branch=main#6fa565c9b327b33332c92c695ae12978e8922e3f"
+source = "git+https://www.github.com/thorntonlab/popgen-oxide.git?branch=main#a10db1ca9b495572b75d5a02de04c2295a9e4f78"
 dependencies = [
  "tskit",
 ]
