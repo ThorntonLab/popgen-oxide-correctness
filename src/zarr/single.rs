@@ -48,9 +48,9 @@ fn main() {
                 site_counts_from_record.fill(0);
 
                 for &allele in site_gt {
+                    highest_allele = highest_allele.max(allele);
                     if allele >= 0 {
                         site_counts_from_record[allele as usize] += 1;
-                        highest_allele = highest_allele.max(allele);
                     }
                 }
 
