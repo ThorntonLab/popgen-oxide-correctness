@@ -93,11 +93,13 @@ def summarize_rust_vs_tskit_diversity_values(raw_data):
 
 
 raw_data = pandas.read_csv("tskit_sim_perf.txt", sep=" ")
-plot_count_plus_diversity_time(raw_data, "tskit_sim_total_diversity_time.png")
+# plot_count_plus_diversity_time(raw_data, "tskit_sim_total_diversity_time.png")
 plot_load_plus_count_plus_diversity_time(
     raw_data, "tskit_sim_total_diversity_time_plus_load.png")
 summarize_rust_vs_tskit_diversity_values(raw_data)
 raw_data = pandas.read_csv("tskit_unified_genomes_perf.txt", sep=" ")
 plot_count_plus_diversity_time(
     raw_data, "tskit_unified_genomes_total_diversity_time.png")
+plot_load_plus_count_plus_diversity_time(
+    raw_data, "tskit_unified_genomes_total_diversity_time_plus_load.png")
 summarize_rust_vs_tskit_diversity_values(raw_data)

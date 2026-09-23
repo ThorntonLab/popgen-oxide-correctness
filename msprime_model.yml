@@ -1,0 +1,26 @@
+time_units: generations
+demes:
+ - name: ancestor
+   epochs:
+    - start_size: 10000
+      end_time: 200
+ - name: d0
+   ancestors: [ancestor]
+   epochs:
+    - start_size: 2500
+      end_time: 0
+ - name: d1
+   ancestors: [ancestor]
+   epochs:
+    - start_size: 2500
+      end_time: 0
+ - name: d2
+   ancestors: [ancestor]
+   epochs:
+    - start_size: 2500
+      end_time: 0
+ - name: d3
+   ancestors: [ancestor]
+   epochs:
+    - start_size: 2500
+      end_time: 0
