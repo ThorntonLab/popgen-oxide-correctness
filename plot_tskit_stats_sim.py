@@ -10,7 +10,7 @@ font = {  # 'family': 'normal',
 matplotlib.rc('font', **font)
 matplotlib.rcParams['figure.figsize'] = (8, 8)
 
-sns.set_palette("Set2_r", 2)
+sns.set_palette("colorblind", 2)
 
 
 def plot_count_plus_diversity_time(raw_data, ofile):
@@ -93,7 +93,7 @@ def summarize_rust_vs_tskit_diversity_values(raw_data):
 
 
 raw_data = pandas.read_csv("tskit_sim_perf.txt", sep=" ")
-# plot_count_plus_diversity_time(raw_data, "tskit_sim_total_diversity_time.png")
+plot_count_plus_diversity_time(raw_data, "tskit_sim_total_diversity_time.png")
 plot_load_plus_count_plus_diversity_time(
     raw_data, "tskit_sim_total_diversity_time_plus_load.png")
 summarize_rust_vs_tskit_diversity_values(raw_data)
