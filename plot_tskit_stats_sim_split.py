@@ -27,7 +27,7 @@ g = sns.FacetGrid(total_time, col="stat_name", height=6)
 g.map(sns.lineplot, "sequence_length", "time",
       hue="software", style="software", data=total_time, linewidth=3, markers=True, markersize=10, dashes=False)
 g.add_legend()
-g.set_axis_labels("Sequence length (bp)", "Total time (seconds)")
+g.set_axis_labels("Sequence length (bp)", "Load plus compute time (seconds)")
 titlelist = ["f2", "f3", "f4"]
 for idx, ax in enumerate(g.axes.flat):
     ax.set_title(titlelist[idx])
@@ -43,7 +43,7 @@ g = sns.FacetGrid(compute_time, col="stat_name", height=6)
 g.map(sns.lineplot, "sequence_length", "time",
       hue="software", style="software", data=compute_time, linewidth=3, markers=True, markersize=10, dashes=False)
 g.add_legend()
-g.set_axis_labels("Sequence length (bp)", "Total time (seconds)")
+g.set_axis_labels("Sequence length (bp)", "Compute time (seconds)")
 titlelist = ["f2", "f3", "f4"]
 for idx, ax in enumerate(g.axes.flat):
     ax.set_title(titlelist[idx])

@@ -37,7 +37,7 @@ def plot_count_plus_diversity_time(raw_data, ofile):
     sns_plot = sns.lineplot(subset, hue="Software", x=data[data["statistic"] == "num_sites"]["value"].values,
                             y="value", style="no. sample genomes", markers=True, dashes=False, linewidth=3, markersize=10)
     # sns_plot.set(xscale="log")
-    sns_plot.set(ylabel="Calculation time (seconds)")
+    sns_plot.set(ylabel="Compute time (seconds)")
     sns_plot.set(xlabel="Number of sites")
     plt.savefig(ofile)
     plt.clf()
@@ -73,7 +73,7 @@ def plot_load_plus_count_plus_diversity_time(raw_data, ofile):
     sns_plot = sns.lineplot(subset, hue="Software", x="sequence_length",
                             y="value", style="no. sample genomes", markers=True, linewidth=3, markersize=10)
     sns_plot.set(xscale="log")
-    sns_plot.set(ylabel="Calculation time (seconds)")
+    sns_plot.set(ylabel="Load plus compute time (seconds)")
     sns_plot.set(xlabel="Genome length (bp)")
     plt.savefig(ofile)
 
