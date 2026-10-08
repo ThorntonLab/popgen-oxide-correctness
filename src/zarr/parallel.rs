@@ -40,8 +40,8 @@ where
         }
 
         total
-            .try_add_site(
-                AlleleCounts::try_new(
+            .add_site(
+                AlleleCounts::new(
                     &site_counts_from_record[..(highest_allele as usize + 1)],
                     site_gt.len() as Count,
                 )

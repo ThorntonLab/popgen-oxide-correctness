@@ -44,7 +44,7 @@ fn get_site_counts_from_treefile(
     sample_sets: &[Vec<tskit::NodeId>],
     indices: &[usize],
 ) -> popgen::SampleAlleleCounts {
-    popgen::SampleAlleleCounts::try_multi_sample_set_from_tree_sequence(
+    popgen_tskit::multi_sample_allele_counts(
         ts,
         indices
             .iter()
@@ -56,7 +56,7 @@ fn get_site_counts_from_treefile(
 }
 
 fn get_fstatistics(counts: &popgen::SampleAlleleCounts) -> popgen::stats::FStatistics {
-    popgen::stats::FStatistics::try_from_sample_sets(counts, |_: usize| Some(1.)).unwrap()
+    popgen::stats::FStatistics::from_sample_sets(counts, |_: usize| Some(1.)).unwrap()
 }
 
 fn main() {

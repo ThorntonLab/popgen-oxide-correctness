@@ -82,12 +82,10 @@ fn main() {
                     }
                 }
 
-                sac.extend_sample_sets_from_site(|_| {
-                    (
-                        &site_counts_from_record[..num_alleles],
-                        total_alleles as Count,
-                    )
-                })
+                sac.extend_sample_sets_from_site_iter(std::iter::once((
+                    &site_counts_from_record[..num_alleles],
+                    total_alleles as Count,
+                )))
                 .unwrap();
             }
 

@@ -10,12 +10,13 @@ debug = "full"
 
 [dependencies]
 tskit = { version = "~0.16" }
-popgen = { version = "0.1.0", git = "https://www.github.com/thorntonlab/popgen-oxide.git", branch = "main", features = ["tskit"] }
+popgen = { version = "0.10.0-alpha.1", git = "https://www.github.com/thorntonlab/popgen-oxide.git", branch = "main" }
+popgen-tskit = { version = "0.10.0-alpha.0", git = "https://www.github.com/thorntonlab/popgen-oxide.git", branch = "main" }
 rust-htslib = "1.0.0"
 crossbeam-channel = "0.5.15"
 clap = { version = "~4", features = ["derive"] }
 chrono = { version = "0.4.44", features = ["now"] }
-noodles = { version = "0.111.0", features = ["bgzf", "core", "tabix", "vcf"] }
+noodles = { version = "0.117.0", features = ["bgzf", "core", "tabix", "vcf"] }
 zarrs = "0.23.13"
 itertools = "0.15.0"
 

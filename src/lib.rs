@@ -48,7 +48,7 @@ impl IntoIterator for Timers {
 pub struct MissingRate(usize, usize);
 
 impl UnpolarisedSiteStat for MissingRate {
-    fn try_add_site(&mut self, site: AlleleCounts) -> Result<(), PopgenError> {
+    fn add_site(&mut self, site: AlleleCounts) -> Result<(), PopgenError> {
         self.0 += site.counts().iter().sum::<i64>() as usize;
         self.1 += site.total_alleles() as usize;
         Ok(())
@@ -82,7 +82,7 @@ impl TryReduce for MissingRate {
 pub struct NumAlleles(usize);
 
 impl UnpolarisedSiteStat for NumAlleles {
-    fn try_add_site(&mut self, site: AlleleCounts) -> Result<(), PopgenError> {
+    fn add_site(&mut self, site: AlleleCounts) -> Result<(), PopgenError> {
         self.0 += site.total_alleles() as usize;
         Ok(())
     }
@@ -111,7 +111,7 @@ impl TryReduce for NumAlleles {
 pub struct NumSites(usize);
 
 impl UnpolarisedSiteStat for NumSites {
-    fn try_add_site(&mut self, _site: AlleleCounts) -> Result<(), PopgenError> {
+    fn add_site(&mut self, _site: AlleleCounts) -> Result<(), PopgenError> {
         self.0 += 1;
         Ok(())
     }

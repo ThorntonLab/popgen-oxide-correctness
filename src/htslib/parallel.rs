@@ -78,8 +78,8 @@ where
             }
         }
 
-        ret.try_add_site(
-            AlleleCounts::try_new(
+        ret.add_site(
+            AlleleCounts::new(
                 &site_counts_from_record[..num_alleles],
                 total_alleles as i64,
             )

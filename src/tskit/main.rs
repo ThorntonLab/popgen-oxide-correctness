@@ -22,7 +22,7 @@ fn summarize_treeseq(ts: &tskit::TreeSequence) {
 }
 
 fn get_site_counts_from_treefile(ts: &tskit::TreeSequence) -> popgen::SampleAlleleCounts {
-    popgen::SampleAlleleCounts::try_from_tree_sequence(ts, ts.sample_nodes().iter().cloned(), None)
+    popgen_tskit::single_sample_allele_counts(ts, ts.sample_nodes().iter().cloned(), None)
         .unwrap()
 }
 
