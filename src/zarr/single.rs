@@ -15,67 +15,68 @@ struct Options {
 
 fn main() {
     let options = Options::parse();
-    let mut timers = Timers::new();
+    let timers = Timers::new();
 
-    let total = timers.time("all", || {
-        let store = Arc::new(zarrs::filesystem::FilesystemStore::new(&options.zarr).unwrap());
+    let time_all = timers.time("all");
 
-        let mut total = Diversity::default();
+    let store = Arc::new(zarrs::filesystem::FilesystemStore::new(&options.zarr).unwrap());
 
-        let array_gt = Array::open(store.clone(), "/call_genotype").unwrap();
-        // chunked by site
-        let grid = array_gt.chunk_grid();
-        let n_chunks = grid.grid_shape()[0];
+    let mut total = Diversity::default();
 
-        let max_distinct_alleles = {
-            let array_variant_allele = Array::open(store.clone(), "/variant_allele").unwrap();
-            array_variant_allele.shape()[1] as usize
-        };
-        let mut site_counts_from_record = vec![0; max_distinct_alleles];
+    let array_gt = Array::open(store.clone(), "/call_genotype").unwrap();
+    // chunked by site
+    let grid = array_gt.chunk_grid();
+    let n_chunks = grid.grid_shape()[0];
 
-        let shape = grid.array_shape();
-        let alleles_per_site = shape[1] as usize * shape[2] as usize;
+    let max_distinct_alleles = {
+        let array_variant_allele = Array::open(store.clone(), "/variant_allele").unwrap();
+        array_variant_allele.shape()[1] as usize
+    };
+    let mut site_counts_from_record = vec![0; max_distinct_alleles];
 
-        for chunk_i in 0..n_chunks {
-            let mut sac = SampleAlleleCounts::of_empty_sample_sets(1);
+    let shape = grid.array_shape();
+    let alleles_per_site = shape[1] as usize * shape[2] as usize;
 
-            let chunk_gt = array_gt
-                .retrieve_chunk::<Vec<i8>>(&[chunk_i, 0, 0])
-                .unwrap();
+    for chunk_i in 0..n_chunks {
+        let mut sac = SampleAlleleCounts::of_empty_sample_sets(1);
 
-            for site_gt in chunk_gt.chunks_exact(alleles_per_site) {
-                let mut highest_allele = 0;
-                site_counts_from_record.fill(0);
+        let time_io = timers.time("io");
+        let chunk_gt = array_gt
+            .retrieve_chunk::<Vec<i8>>(&[chunk_i, 0, 0])
+            .unwrap();
 
-                for &allele in site_gt {
-                    highest_allele = highest_allele.max(allele);
-                    if allele >= 0 {
-                        site_counts_from_record[allele as usize] += 1;
-                    }
+        drop(time_io);
+
+        for site_gt in chunk_gt.chunks_exact(alleles_per_site) {
+            let mut highest_allele = 0;
+            site_counts_from_record.fill(0);
+
+            for &allele in site_gt {
+                highest_allele = highest_allele.max(allele);
+                if allele >= 0 {
+                    site_counts_from_record[allele as usize] += 1;
                 }
-
-                sac.extend_sample_sets_from_site_iter(std::iter::once((
-                    &site_counts_from_record[..(highest_allele as usize + 1)],
-                    site_gt.len() as Count,
-                )))
-                .unwrap();
             }
 
-            total = total
-                .try_reduce(
-                    Diversity::try_from_iter_sites(sac.iter_sample_set(0).unwrap()).unwrap(),
-                )
-                .unwrap()
+            sac.extend_sample_sets_from_site_iter(std::iter::once((
+                &site_counts_from_record[..(highest_allele as usize + 1)],
+                site_gt.len() as Count,
+            )))
+            .unwrap();
         }
 
-        total
-    });
+        total = total
+            .try_reduce(Diversity::try_from_iter_sites(sac.iter_sample_set(0).unwrap()).unwrap())
+            .unwrap()
+    }
+
+    drop(time_all);
 
     println!(
         "{},{},{:?},{}",
         env!("CARGO_BIN_NAME"),
         options.zarr.display(),
         total,
-        timers["all"],
+        timers.get("all").unwrap(),
     );
 }

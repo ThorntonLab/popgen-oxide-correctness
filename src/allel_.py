@@ -18,7 +18,9 @@ with timers.ctx("all"):
     pi = 0
     while True:
         try:
-            chunk = next(chunks)
+            with timers.ctx("io"):
+                chunk = next(chunks)
+
             gt = allel.GenotypeArray(chunk[0]['calldata/GT'])
             ac = gt.count_alleles()
             pi += allel.mean_pairwise_difference(ac).sum()

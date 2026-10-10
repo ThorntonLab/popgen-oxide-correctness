@@ -99,7 +99,7 @@ struct Options {
 
 fn main() {
     let options = Options::parse();
-    let mut timers = Timers::new();
+    let timers = Timers::new();
 
     let fname = options.vcf.file_name().unwrap().to_string_lossy();
     let chr_no = fname
@@ -111,78 +111,80 @@ fn main() {
 
     let path = Arc::from(options.vcf);
 
-    let total = timers.time("all", || {
-        let bcf = rust_htslib::bcf::IndexedReader::from_path(&path).expect("Error opening file.");
-        let header = bcf.header().clone();
+    let time_all = timers.time("all");
 
-        let batch_size = 100_000;
+    let bcf = rust_htslib::bcf::IndexedReader::from_path(&path).expect("Error opening file.");
+    let header = bcf.header().clone();
 
-        let contig_lengths = header
-            .header_records()
-            .into_iter()
-            .filter_map(|rec| {
-                if let HeaderRecord::Contig { key: _, values } = rec {
-                    let name = values.get("ID")?;
-                    let length = values.get("length")?.parse::<u64>().ok()?;
-                    let rid = header.name2rid(name.as_bytes()).ok()?;
-                    Some((name.clone(), (rid, length)))
-                } else {
-                    None
+    let batch_size = 100_000;
+
+    let contig_lengths = header
+        .header_records()
+        .into_iter()
+        .filter_map(|rec| {
+            if let HeaderRecord::Contig { key: _, values } = rec {
+                let name = values.get("ID")?;
+                let length = values.get("length")?.parse::<u64>().ok()?;
+                let rid = header.name2rid(name.as_bytes()).ok()?;
+                Some((name.clone(), (rid, length)))
+            } else {
+                None
+            }
+        })
+        .collect::<HashMap<_, _>>();
+
+    let n_workers = std::thread::available_parallelism().unwrap().get();
+    let (tx, rx) = crossbeam_channel::unbounded();
+    let (res_tx, res_rx) = crossbeam_channel::unbounded();
+
+    let mut start = 0u64;
+    let (rid, contig_len) = contig_lengths[&chr_no];
+    while start < contig_len {
+        let end = (start + batch_size).min(contig_len);
+        tx.send(Job {
+            rid,
+            start,
+            end: Some(end),
+        })
+        .expect("still alive");
+        start = end;
+    }
+
+    let handles = (0..n_workers)
+        .map(|_| {
+            let path = path.clone();
+            let rx = rx.clone();
+            let res_tx = res_tx.clone();
+            std::thread::spawn(move || {
+                let mut reader = rust_htslib::bcf::IndexedReader::from_path(&path).unwrap();
+
+                for batch in rx {
+                    let r = process_job(&mut reader, batch);
+                    res_tx.send(r).expect("still alive");
                 }
             })
-            .collect::<HashMap<_, _>>();
+        })
+        .collect::<Vec<_>>();
 
-        let n_workers = std::thread::available_parallelism().unwrap().get();
-        let (tx, rx) = crossbeam_channel::unbounded();
-        let (res_tx, res_rx) = crossbeam_channel::unbounded();
+    drop(tx);
+    drop(rx);
+    drop(res_tx);
 
-        let mut start = 0u64;
-        let (rid, contig_len) = contig_lengths[&chr_no];
-        while start < contig_len {
-            let end = (start + batch_size).min(contig_len);
-            tx.send(Job {
-                rid,
-                start,
-                end: Some(end),
-            })
-            .expect("still alive");
-            start = end;
-        }
+    for h in handles {
+        h.join().expect("worker panicked");
+    }
 
-        let handles = (0..n_workers)
-            .map(|_| {
-                let path = path.clone();
-                let rx = rx.clone();
-                let res_tx = res_tx.clone();
-                std::thread::spawn(move || {
-                    let mut reader = rust_htslib::bcf::IndexedReader::from_path(&path).unwrap();
+    let total = res_rx
+        .into_iter()
+        .fold(Diversity::default(), |a, b| a.try_reduce(b).unwrap());
 
-                    for batch in rx {
-                        let r = process_job(&mut reader, batch);
-                        res_tx.send(r).expect("still alive");
-                    }
-                })
-            })
-            .collect::<Vec<_>>();
-
-        drop(tx);
-        drop(rx);
-        drop(res_tx);
-
-        for h in handles {
-            h.join().expect("worker panicked");
-        }
-
-        res_rx
-            .into_iter()
-            .fold(Diversity::default(), |a, b| a.try_reduce(b).unwrap())
-    });
+    drop(time_all);
 
     println!(
         "{},{},{:?},{}",
         env!("CARGO_BIN_NAME"),
         chr_no,
         total,
-        timers["all"],
+        timers.get("all").unwrap(),
     );
 }

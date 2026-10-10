@@ -18,82 +18,85 @@ struct Options {
 
 fn main() {
     let options = Options::parse();
-    let mut timers = Timers::new();
+    let timers = Timers::new();
 
     let mut bcf = noodles::vcf::io::reader::Builder::default()
         .build_from_path(&options.vcf)
         .expect("Error opening file.");
 
-    let total = timers.time("all", || {
-        let header = bcf.read_header().unwrap();
+    let time_all = timers.time("all");
 
-        let mut site_counts_from_record = Vec::<popgen::Count>::default();
-        let mut total = Diversity::default();
+    let header = bcf.read_header().unwrap();
 
-        let ploidy = 2;
+    let mut site_counts_from_record = Vec::<popgen::Count>::default();
+    let mut total = Diversity::default();
 
-        for chunk in &bcf.records().chunks(1000) {
-            let mut sac = SampleAlleleCounts::of_empty_sample_sets(1);
+    let ploidy = 2;
 
-            for record_result in chunk {
-                let record = record_result.unwrap();
-                let num_alleles = 1 + record.alternate_bases().len();
+    for chunk in &bcf.records().chunks(1000) {
+        let mut sac = SampleAlleleCounts::of_empty_sample_sets(1);
 
-                if num_alleles > site_counts_from_record.len() {
-                    site_counts_from_record.fill(0);
-                    site_counts_from_record.resize(num_alleles, 0);
-                } else {
-                    site_counts_from_record.truncate(num_alleles);
-                    site_counts_from_record.fill(0);
-                }
+        for record_result in chunk {
+            let record = record_result.unwrap();
+            let num_alleles = 1 + record.alternate_bases().len();
 
-                let mut total_alleles = 0;
-
-                for sample in record.samples().iter() {
-                    total_alleles += ploidy;
-                    if let Some(Some(value)) = sample
-                        // get the GT field
-                        .get(&header, key::GENOTYPE)
-                        .transpose()
-                        .unwrap()
-                    {
-                        match value {
-                            Value::Genotype(genotype) => {
-                                for entry in genotype.iter() {
-                                    let entry = entry.unwrap();
-                                    if let (Some(allele), _) = entry {
-                                        site_counts_from_record[allele] += 1;
-                                    }
-                                }
-                            }
-                            other => {
-                                // panic because this has basically no reason to happen
-                                dbg!(other);
-                                panic!(
-                                    "parsed a genotype field and didn't get a genotype enum variant!"
-                                );
-                            }
-                        }
-                    };
-                }
-
-                sac.extend_sample_sets_from_site_iter(std::iter::once(
-                    (&site_counts_from_record[..num_alleles], total_alleles)
-                )).unwrap();
+            if num_alleles > site_counts_from_record.len() {
+                site_counts_from_record.fill(0);
+                site_counts_from_record.resize(num_alleles, 0);
+            } else {
+                site_counts_from_record.truncate(num_alleles);
+                site_counts_from_record.fill(0);
             }
 
-            total = total
-                .try_reduce(Diversity::try_from_iter_sites(sac.iter_sample_set(0).unwrap()).unwrap())
-                .unwrap()
+            let mut total_alleles = 0;
+
+            for sample in record.samples().iter() {
+                total_alleles += ploidy;
+                if let Some(Some(value)) = sample
+                    // get the GT field
+                    .get(&header, key::GENOTYPE)
+                    .transpose()
+                    .unwrap()
+                {
+                    match value {
+                        Value::Genotype(genotype) => {
+                            for entry in genotype.iter() {
+                                let entry = entry.unwrap();
+                                if let (Some(allele), _) = entry {
+                                    site_counts_from_record[allele] += 1;
+                                }
+                            }
+                        }
+                        other => {
+                            // panic because this has basically no reason to happen
+                            dbg!(other);
+                            panic!(
+                                "parsed a genotype field and didn't get a genotype enum variant!"
+                            );
+                        }
+                    }
+                };
+            }
+
+            sac.extend_sample_sets_from_site_iter(std::iter::once((
+                &site_counts_from_record[..num_alleles],
+                total_alleles,
+            )))
+            .unwrap();
         }
-        total
-    });
+
+        total = total
+            .try_reduce(Diversity::try_from_iter_sites(sac.iter_sample_set(0).unwrap()).unwrap())
+            .unwrap()
+    }
+
+    drop(time_all);
 
     println!(
         "{},{},{:?},{}",
         env!("CARGO_BIN_NAME"),
         options.vcf.display(),
         total,
-        timers["all"],
+        timers.get("all").unwrap(),
     );
 }

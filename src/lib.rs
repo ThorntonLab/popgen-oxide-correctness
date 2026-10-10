@@ -1,13 +1,13 @@
 use popgen::stats::{StatRepresentation, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
 use popgen::{AlleleCounts, PopgenError};
+use std::cell::RefCell;
 use std::collections::HashMap;
-use std::ops::Index;
 use std::time::SystemTime;
 
 #[derive(Debug, Default)]
 pub struct Timers {
-    total: HashMap<&'static str, u128>,
+    total: RefCell<HashMap<&'static str, u128>>,
 }
 
 impl Timers {
@@ -15,32 +15,30 @@ impl Timers {
         Self::default()
     }
 
-    pub fn time<F, R>(&mut self, bin: &'static str, func: F) -> R
-    where
-        F: FnOnce() -> R,
-    {
-        let start = SystemTime::now();
-        let r = func();
-        *self.total.entry(bin).or_insert(0) += start.elapsed().unwrap().as_micros();
-        r
+    pub fn time(&self, bin: &'static str) -> TimerGuard<'_> {
+        TimerGuard {
+            timers: self,
+            start: SystemTime::now(),
+            bin,
+        }
+    }
+
+    pub fn get(&self, bin: &'static str) -> Option<u128> {
+        self.total.borrow().get(bin).copied()
     }
 }
 
-impl Index<&'_ str> for Timers {
-    type Output = u128;
-
-    fn index(&self, index: &'_ str) -> &Self::Output {
-        &self.total[index]
-    }
+#[derive(Debug)]
+pub struct TimerGuard<'t> {
+    timers: &'t Timers,
+    start: SystemTime,
+    bin: &'static str,
 }
 
-impl IntoIterator for Timers {
-    type Item = (&'static str, u128);
-
-    type IntoIter = std::collections::hash_map::IntoIter<&'static str, u128>;
-
-    fn into_iter(self) -> Self::IntoIter {
-        self.total.into_iter()
+impl Drop for TimerGuard<'_> {
+    fn drop(&mut self) {
+        let mut total = self.timers.total.borrow_mut();
+        *total.entry(self.bin).or_insert(0) += self.start.elapsed().unwrap().as_micros();
     }
 }
 
