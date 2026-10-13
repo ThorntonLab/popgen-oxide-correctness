@@ -23,6 +23,14 @@ impl Timers {
         }
     }
 
+    pub fn time_it<I>(&self, bin: &'static str, it: I) -> TimeIterator<'_, I> {
+        TimeIterator {
+            timers: self,
+            bin,
+            it,
+        }
+    }
+
     pub fn get(&self, bin: &'static str) -> Option<u128> {
         self.total.borrow().get(bin).copied()
     }
@@ -39,6 +47,27 @@ impl Drop for TimerGuard<'_> {
     fn drop(&mut self) {
         let mut total = self.timers.total.borrow_mut();
         *total.entry(self.bin).or_insert(0) += self.start.elapsed().unwrap().as_micros();
+    }
+}
+
+pub struct TimeIterator<'t, I> {
+    timers: &'t Timers,
+    bin: &'static str,
+    it: I,
+}
+
+impl<'t, I, It> Iterator for TimeIterator<'t, I>
+where
+    I: Iterator<Item = It>,
+{
+    type Item = It;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let guard = self.timers.time(self.bin);
+        let n = self.it.next();
+
+        drop(guard);
+        n
     }
 }
 

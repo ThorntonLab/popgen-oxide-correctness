@@ -31,7 +31,7 @@ fn main() {
 
     let mut sac = SampleAlleleCounts::of_empty_sample_sets(NonZeroUsize::new(1).unwrap());
 
-    for chunk in &bcf.records().chunks(1000) {
+    for chunk in &timers.time_it("io", bcf.records()).chunks(1000) {
         sac.clear();
 
         for record_result in chunk {
