@@ -1,3 +1,4 @@
+use std::num::NonZeroUsize;
 use clap::Parser;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
@@ -37,9 +38,10 @@ fn main() {
     let shape = grid.array_shape();
     let alleles_per_site = shape[1] as usize * shape[2] as usize;
 
-    for chunk_i in 0..n_chunks {
-        let mut sac = SampleAlleleCounts::of_empty_sample_sets(1);
+    let mut sac = SampleAlleleCounts::of_empty_sample_sets(NonZeroUsize::new(1).unwrap());
 
+    for chunk_i in 0..n_chunks {
+        sac.clear();
         let time_io = timers.time("io");
         let chunk_gt = array_gt
             .retrieve_chunk::<Vec<i8>>(&[chunk_i, 0, 0])

@@ -8,6 +8,7 @@ use popgen::SampleAlleleCounts;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
 use popgen_oxide_correctness::Timers;
+use std::num::NonZeroUsize;
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -33,8 +34,10 @@ fn main() {
 
     let ploidy = 2;
 
+    let mut sac = SampleAlleleCounts::of_empty_sample_sets(NonZeroUsize::new(1).unwrap());
+
     for chunk in &bcf.records().chunks(1000) {
-        let mut sac = SampleAlleleCounts::of_empty_sample_sets(1);
+        sac.clear();
 
         for record_result in chunk {
             let record = record_result.unwrap();
