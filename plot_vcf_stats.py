@@ -5,9 +5,9 @@ import seaborn as sns
 from matplotlib.ticker import FixedLocator, FixedFormatter
 
 single = pl.read_csv("data/timing_single.csv", has_header=False,
-                     new_columns=["program", "chr", "stat", "time_total_us"])
+                     new_columns=["program", "chr", "stat", "time_total_us", "time_io_us"])
 parallel = pl.read_csv("data/timing_parallel.csv", has_header=False,
-                       new_columns=["program", "chr", "stat", "time_total_us"])
+                       new_columns=["program", "chr", "stat", "time_total_us", "time_io_us"])
 
 df = (pl.concat([
     single.select(["program", "chr", "stat", "time_total_us"]),
