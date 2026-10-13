@@ -1,9 +1,9 @@
-use std::num::NonZeroUsize;
 use clap::Parser;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
 use popgen::{Count, SampleAlleleCounts};
 use popgen_oxide_correctness::Timers;
+use std::num::NonZeroUsize;
 use std::path::PathBuf;
 use std::sync::Arc;
 use zarrs::array::Array;
@@ -75,10 +75,11 @@ fn main() {
     drop(time_all);
 
     println!(
-        "{},{},{:?},{}",
+        "{},{},{:?},{},{}",
         env!("CARGO_BIN_NAME"),
         options.zarr.display(),
         total,
         timers.get("all").unwrap(),
+        timers.get("io").unwrap(),
     );
 }

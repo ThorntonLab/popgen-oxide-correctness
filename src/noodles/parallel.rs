@@ -181,7 +181,7 @@ fn main() {
     drop(time_all);
 
     println!(
-        "{},{},{:?},{}",
+        "{},{},{:?},{},",
         env!("CARGO_BIN_NAME"),
         chr_no,
         total,

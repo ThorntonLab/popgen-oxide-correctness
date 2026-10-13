@@ -100,10 +100,11 @@ fn main() {
     drop(time_all);
 
     println!(
-        "{},{},{:?},{}",
+        "{},{},{:?},{},{}",
         env!("CARGO_BIN_NAME"),
         options.vcf.display(),
         total,
         timers.get("all").unwrap(),
+        timers.get("io").unwrap(),
     );
 }

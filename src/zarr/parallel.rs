@@ -126,7 +126,7 @@ fn main() {
     drop(time_all);
 
     println!(
-        "{},{},{:?},{}",
+        "{},{},{:?},{},",
         env!("CARGO_BIN_NAME"),
         options.zarr.display(),
         total,
