@@ -71,8 +71,8 @@ where
             total_alleles += sample.len();
             for allele in sample {
                 match allele {
-                    0b00 => {}
-                    0b11 => {}
+                    0 => {}
+                    1 => {}
                     a => site_counts_from_record[((a >> 1) - 1) as usize] += 1,
                 }
             }
