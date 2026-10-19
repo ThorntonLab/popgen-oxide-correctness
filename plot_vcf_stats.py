@@ -71,7 +71,7 @@ renames = pl.DataFrame({
     "legend_order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 })
 
-palette_colors = sns.color_palette("Set2_r").as_hex()
+palette_colors = sns.color_palette("colorblind").as_hex()
 progs = renames["program_new", "legend_order"].sort(by="legend_order")["program_new"].unique()
 palette = dict()
 for p, c in zip(progs.to_list(), palette_colors):
