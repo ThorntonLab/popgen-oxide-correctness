@@ -27,4 +27,4 @@ with timers.ctx("all"):
         except StopIteration:
             break
 
-print("allel_single", chr, f"Diversity({pi})", timers["all"], sep=",")
+print("allel_single", chr, f"Diversity({pi})", timers["all"], timers["io"], sep=",")
