@@ -80,7 +80,7 @@ for p, c in zip(progs.to_list(), palette_colors):
 print(palette)
 
 
-def plot_time(raw_data, include_cond, bin, bin_name, ofile):
+def plot_time(raw_data, include_cond, bin, bin_name, ofile, *, log_x=False):
     sub = raw_data.filter(
         include_cond
     ).join(
@@ -99,7 +99,8 @@ def plot_time(raw_data, include_cond, bin, bin_name, ofile):
 
     plt.xlim(left=10 ** 6)
     sns_plot.legend(title="Program")
-    # sns_plot.set(xscale="log")
+    if log_x:
+        sns_plot.set(xscale="log")
     sns_plot.set(ylabel=f"{bin_name} time (seconds)")
     sns_plot.set(xlabel="Number of sites")
 
@@ -113,4 +114,5 @@ def plot_time(raw_data, include_cond, bin, bin_name, ofile):
 
 plot_time(df, pl.col("program").str.ends_with("_parallel").not_(), "total", "Total", "vcf_stats_single.png")
 plot_time(df, pl.col("program").str.ends_with("_parallel"), "total", "Total", "vcf_stats_parallel.png")
+df.filter(pl.col("time_not_io_us").is_not_null()).select(["program", "chr", "time_not_io_us"]).write_csv("data/compute.csv")
 plot_time(df, pl.col("time_not_io_us").is_not_null(), "not_io", "Compute", "vcf_stats_compute.png")
