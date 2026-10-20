@@ -1,9 +1,9 @@
 use clap::Parser;
 use itertools::Itertools;
-use noodles::vcf::variant::record::AlternateBases;
 use noodles::vcf::variant::record::samples::Sample;
 use noodles::vcf::variant::record::samples::keys::key;
 use noodles::vcf::variant::record::samples::series::Value;
+use noodles::vcf::variant::record::{AlternateBases, Samples};
 use popgen::SampleAlleleCounts;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
@@ -36,7 +36,7 @@ fn main() {
 
     let mut sac = SampleAlleleCounts::of_empty_sample_sets(NonZeroUsize::new(1).unwrap());
 
-    for chunk in &timers.time_it("io", bcf.records()).chunks(1000) {
+    for chunk in &timers.time_it("io", bcf.record_bufs(&header)).chunks(1000) {
         sac.clear();
 
         for record_result in chunk {
