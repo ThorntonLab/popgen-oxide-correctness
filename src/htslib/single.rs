@@ -46,6 +46,8 @@ fn main() {
                 site_counts_from_record.fill(0);
             }
 
+            let time_io = timers.time("io");
+
             let n = {
                 let format_values = unsafe {
                     htslib::bcf_get_format_values(
@@ -68,10 +70,13 @@ fn main() {
                 htslib::bcf_get_fmt(record.header().as_ptr(), record.inner, c"GT".as_ptr())
             };
 
+            // below here is compute
             let it =
                 unsafe { slice::from_raw_parts(gt_buf.0.cast_const().cast::<i32>(), n as usize) }
                     .chunks(unsafe { fmt_inner.as_ref_unchecked().n as usize })
                     .map(|s| s.split(|v| *v == i32::MIN + 1).next().unwrap());
+
+            drop(time_io);
 
             let mut total_alleles = 0;
             for sample in it {

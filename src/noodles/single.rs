@@ -43,6 +43,7 @@ fn main() {
             let record = record_result.unwrap();
             let num_alleles = 1 + record.alternate_bases().len();
 
+            // this is compute
             if num_alleles > site_counts_from_record.len() {
                 site_counts_from_record.fill(0);
                 site_counts_from_record.resize(num_alleles, 0);
@@ -53,6 +54,7 @@ fn main() {
 
             let mut total_alleles = 0;
 
+            let mut time_io = Some(timers.time("io"));
             for sample in record.samples().iter() {
                 total_alleles += ploidy;
                 if let Some(Some(value)) = sample
@@ -65,9 +67,13 @@ fn main() {
                         Value::Genotype(genotype) => {
                             for entry in genotype.iter() {
                                 let entry = entry.unwrap();
+                                let _ = time_io.take();
+
                                 if let (Some(allele), _) = entry {
                                     site_counts_from_record[allele] += 1;
                                 }
+
+                                time_io = Some(timers.time("io"));
                             }
                         }
                         other => {
@@ -80,6 +86,8 @@ fn main() {
                     }
                 };
             }
+
+            drop(time_io);
 
             sac.extend_sample_sets_from_site_iter(std::iter::once((
                 &site_counts_from_record[..num_alleles],
