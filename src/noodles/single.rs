@@ -1,9 +1,9 @@
 use clap::Parser;
 use itertools::Itertools;
+use noodles::vcf::variant::record::AlternateBases;
 use noodles::vcf::variant::record::samples::Sample;
 use noodles::vcf::variant::record::samples::keys::key;
 use noodles::vcf::variant::record::samples::series::Value;
-use noodles::vcf::variant::record::{AlternateBases, Samples};
 use popgen::SampleAlleleCounts;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
@@ -32,8 +32,6 @@ fn main() {
     let mut site_counts_from_record = Vec::<popgen::Count>::default();
     let mut total = Diversity::default();
 
-    let ploidy = 2;
-
     let mut sac = SampleAlleleCounts::of_empty_sample_sets(NonZeroUsize::new(1).unwrap());
 
     for chunk in &timers.time_it("io", bcf.records()).chunks(1000) {
@@ -56,7 +54,6 @@ fn main() {
 
             let mut time_io = Some(timers.time("io"));
             for sample in record.samples().iter() {
-                total_alleles += ploidy;
                 if let Some(Some(value)) = sample
                     // get the GT field
                     .get(&header, key::GENOTYPE)
@@ -69,6 +66,7 @@ fn main() {
                                 let entry = entry.unwrap();
                                 let _ = time_io.take();
 
+                                total_alleles += 1;
                                 if let (Some(allele), _) = entry {
                                     site_counts_from_record[allele] += 1;
                                 }
@@ -86,8 +84,6 @@ fn main() {
                     }
                 };
             }
-
-            drop(time_io);
 
             sac.extend_sample_sets_from_site_iter(std::iter::once((
                 &site_counts_from_record[..num_alleles],
