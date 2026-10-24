@@ -65,10 +65,12 @@ fn main() {
                             for entry in genotype.iter() {
                                 let entry = entry.unwrap();
 
+                                let time_not_io = timers.time("not_io");
                                 total_alleles += 1;
                                 if let (Some(allele), _) = entry {
                                     site_counts_from_record[allele] += 1;
                                 }
+                                drop(time_not_io);
                             }
                         }
                         other => {
@@ -104,6 +106,6 @@ fn main() {
         options.vcf.display(),
         total,
         timers.get("all").unwrap(),
-        timers.get("io").unwrap(),
+        timers.get("io").unwrap() - timers.get("not_io").unwrap(),
     );
 }
