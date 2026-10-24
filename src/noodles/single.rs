@@ -52,7 +52,7 @@ fn main() {
 
             let mut total_alleles = 0;
 
-            let mut time_io = Some(timers.time("io"));
+            let time_io = timers.time("io");
             for sample in record.samples().iter() {
                 if let Some(Some(value)) = sample
                     // get the GT field
@@ -64,14 +64,11 @@ fn main() {
                         Value::Genotype(genotype) => {
                             for entry in genotype.iter() {
                                 let entry = entry.unwrap();
-                                let _ = time_io.take();
 
                                 total_alleles += 1;
                                 if let (Some(allele), _) = entry {
                                     site_counts_from_record[allele] += 1;
                                 }
-
-                                time_io = Some(timers.time("io"));
                             }
                         }
                         other => {
@@ -84,6 +81,8 @@ fn main() {
                     }
                 };
             }
+
+            drop(time_io);
 
             sac.extend_sample_sets_from_site_iter(std::iter::once((
                 &site_counts_from_record[..num_alleles],
