@@ -42,14 +42,13 @@ fn main() {
 
     for chunk_i in 0..n_chunks {
         sac.clear();
-        let time_io = timers.time("io");
         let chunk_gt = array_gt
             .retrieve_chunk::<Vec<i8>>(&[chunk_i, 0, 0])
             .unwrap();
 
-        drop(time_io);
-
         for site_gt in chunk_gt.chunks_exact(alleles_per_site) {
+            let time_compute = timers.time("compute");
+
             let mut highest_allele = 0;
             site_counts_from_record.fill(0);
 
@@ -65,11 +64,15 @@ fn main() {
                 site_gt.len() as Count,
             )))
             .unwrap();
+
+            drop(time_compute);
         }
 
+        let time_compute = timers.time("compute");
         total = total
             .try_reduce(Diversity::try_from_iter_sites(sac.iter_sample_set(0).unwrap()).unwrap())
-            .unwrap()
+            .unwrap();
+        drop(time_compute);
     }
 
     drop(time_all);
@@ -80,6 +83,6 @@ fn main() {
         options.zarr.display(),
         total,
         timers.get("all").unwrap(),
-        timers.get("io").unwrap(),
+        timers.get("compute").unwrap(),
     );
 }

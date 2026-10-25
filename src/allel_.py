@@ -18,13 +18,13 @@ with timers.ctx("all"):
     pi = 0
     while True:
         try:
-            with timers.ctx("io"):
-                chunk = next(chunks)
+            chunk = next(chunks)
 
             gt = allel.GenotypeArray(chunk[0]['calldata/GT'])
-            ac = gt.count_alleles()
-            pi += allel.mean_pairwise_difference(ac).sum()
+            with timers.ctx("compute"):
+                ac = gt.count_alleles()
+                pi += allel.mean_pairwise_difference(ac).sum()
         except StopIteration:
             break
 
-print("allel_single", chr, f"Diversity({pi})", timers["all"], timers["io"], sep=",")
+print("allel_single", chr, f"Diversity({pi})", timers["all"], timers["compute"], sep=",")

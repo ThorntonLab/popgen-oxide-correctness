@@ -34,10 +34,13 @@ fn main() {
 
     let mut sac = SampleAlleleCounts::of_empty_sample_sets(NonZeroUsize::new(1).unwrap());
 
-    for chunk in &timers.time_it("io", bcf.records()).chunks(1000) {
+    for chunk in &bcf.records().chunks(1000) {
+        let time_compute = timers.time("compute");
         sac.clear();
+        drop(time_compute);
 
         for record_result in chunk {
+            let time_compute = timers.time("compute");
             let record = record_result.unwrap();
             let num_alleles = 1 + record.alternate_bases().len();
 
@@ -51,8 +54,8 @@ fn main() {
             }
 
             let mut total_alleles = 0;
+            drop(time_compute);
 
-            let time_io = timers.time("io");
             for sample in record.samples().iter() {
                 if let Some(Some(value)) = sample
                     // get the GT field
@@ -65,12 +68,12 @@ fn main() {
                             for entry in genotype.iter() {
                                 let entry = entry.unwrap();
 
-                                let time_not_io = timers.time("not_io");
+                                let time_compute = timers.time("compute");
                                 total_alleles += 1;
                                 if let (Some(allele), _) = entry {
                                     site_counts_from_record[allele] += 1;
                                 }
-                                drop(time_not_io);
+                                drop(time_compute);
                             }
                         }
                         other => {
@@ -84,18 +87,20 @@ fn main() {
                 };
             }
 
-            drop(time_io);
-
+            let time_compute = timers.time("compute");
             sac.extend_sample_sets_from_site_iter(std::iter::once((
                 &site_counts_from_record[..num_alleles],
                 total_alleles,
             )))
             .unwrap();
+            drop(time_compute);
         }
 
+        let time_compute = timers.time("compute");
         total = total
             .try_reduce(Diversity::try_from_iter_sites(sac.iter_sample_set(0).unwrap()).unwrap())
-            .unwrap()
+            .unwrap();
+        drop(time_compute);
     }
 
     drop(time_all);
@@ -106,6 +111,6 @@ fn main() {
         options.vcf.display(),
         total,
         timers.get("all").unwrap(),
-        timers.get("io").unwrap() - timers.get("not_io").unwrap(),
+        timers.get("compute").unwrap(),
     );
 }

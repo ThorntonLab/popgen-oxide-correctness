@@ -31,10 +31,13 @@ fn main() {
 
     let mut sac = SampleAlleleCounts::of_empty_sample_sets(NonZeroUsize::new(1).unwrap());
 
-    for chunk in &timers.time_it("io", bcf.records()).chunks(1000) {
+    for chunk in &bcf.records().chunks(1000) {
+        let time_compute = timers.time("compute");
         sac.clear();
+        drop(time_compute);
 
         for record_result in chunk {
+            let time_compute = timers.time("compute");
             let record = record_result.unwrap();
             let num_alleles = record.alleles().len();
 
@@ -45,8 +48,7 @@ fn main() {
                 site_counts_from_record.truncate(num_alleles);
                 site_counts_from_record.fill(0);
             }
-
-            let time_io = timers.time("io");
+            drop(time_compute);
 
             let n = {
                 let format_values = unsafe {
@@ -76,8 +78,7 @@ fn main() {
                     .chunks(unsafe { fmt_inner.as_ref_unchecked().n as usize })
                     .map(|s| s.split(|v| *v == i32::MIN + 1).next().unwrap());
 
-            drop(time_io);
-
+            let time_compute = timers.time("compute");
             let mut total_alleles = 0;
             for sample in it {
                 total_alleles += sample.len();
@@ -95,11 +96,14 @@ fn main() {
                 total_alleles as Count,
             )))
             .unwrap();
+            drop(time_compute);
         }
 
+        let time_compute = timers.time("compute");
         total = total
             .try_reduce(Diversity::try_from_iter_sites(sac.iter_sample_set(0).unwrap()).unwrap())
-            .unwrap()
+            .unwrap();
+        drop(time_compute);
     }
 
     drop(time_all);
@@ -110,6 +114,6 @@ fn main() {
         options.vcf.display(),
         total,
         timers.get("all").unwrap(),
-        timers.get("io").unwrap(),
+        timers.get("compute").unwrap(),
     );
 }
