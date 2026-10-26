@@ -4,9 +4,9 @@ use noodles::vcf::variant::record::AlternateBases;
 use noodles::vcf::variant::record::samples::Sample;
 use noodles::vcf::variant::record::samples::keys::key;
 use noodles::vcf::variant::record::samples::series::Value;
-use popgen::SampleAlleleCounts;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
+use popgen::{Count, SampleAlleleCounts};
 use popgen_oxide_correctness::Timers;
 use std::num::NonZeroUsize;
 use std::path::PathBuf;
@@ -46,7 +46,6 @@ fn main() {
             let num_alleles = 1 + record.alternate_bases().len();
 
             buf_alleles.clear();
-            let mut total_alleles = 0;
             drop(time_compute);
 
             for sample in record.samples().iter() {
@@ -61,7 +60,6 @@ fn main() {
                             for entry in genotype.iter() {
                                 let entry = entry.unwrap();
 
-                                total_alleles += 1;
                                 buf_alleles.push(entry.0.map(|a| a as i32));
                             }
                         }
@@ -91,7 +89,7 @@ fn main() {
 
             sac.extend_sample_sets_from_site_iter(std::iter::once((
                 &buf_counts[..num_alleles],
-                total_alleles,
+                buf_alleles.len() as Count,
             )))
             .unwrap();
             drop(time_compute);

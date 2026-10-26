@@ -73,9 +73,7 @@ fn main() {
                     .chunks(unsafe { fmt_inner.as_ref_unchecked().n as usize })
                     .map(|s| s.split(|v| *v == i32::MIN + 1).next().unwrap());
 
-            let mut total_alleles = 0;
             for sample in it {
-                total_alleles += sample.len();
                 for allele in sample {
                     buf_alleles.push(match allele {
                         0 | 1 => None,
@@ -99,7 +97,7 @@ fn main() {
 
             sac.extend_sample_sets_from_site_iter(std::iter::once((
                 &buf_counts[..num_alleles],
-                total_alleles as Count,
+                buf_alleles.len() as Count,
             )))
             .unwrap();
             drop(time_compute);
