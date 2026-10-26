@@ -33,7 +33,7 @@ fn main() {
         let array_variant_allele = Array::open(store.clone(), "/variant_allele").unwrap();
         array_variant_allele.shape()[1] as usize
     };
-    let mut site_counts_from_record = vec![0; max_distinct_alleles];
+    let mut buf_counts = vec![0; max_distinct_alleles];
 
     let shape = grid.array_shape();
     let alleles_per_site = shape[1] as usize * shape[2] as usize;
@@ -50,17 +50,17 @@ fn main() {
             let time_compute = timers.time("compute");
 
             let mut highest_allele = 0;
-            site_counts_from_record.fill(0);
+            buf_counts.fill(0);
 
             for &allele in site_gt {
                 highest_allele = highest_allele.max(allele);
                 if allele >= 0 {
-                    site_counts_from_record[allele as usize] += 1;
+                    buf_counts[allele as usize] += 1;
                 }
             }
 
             sac.extend_sample_sets_from_site_iter(std::iter::once((
-                &site_counts_from_record[..(highest_allele as usize + 1)],
+                &buf_counts[..(highest_allele as usize + 1)],
                 site_gt.len() as Count,
             )))
             .unwrap();

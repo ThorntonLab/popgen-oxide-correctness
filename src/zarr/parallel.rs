@@ -16,7 +16,7 @@ struct Job {
 fn process_job<Stat>(
     array_gt: &Array<FilesystemStore>,
     alleles_per_site: usize,
-    site_counts_from_record: &mut [popgen::Count],
+    buf_counts: &mut [popgen::Count],
     job: Job,
 ) -> Stat
 where
@@ -30,19 +30,19 @@ where
 
     for site_gt in chunk_gt.chunks_exact(alleles_per_site) {
         let mut highest_allele = 0;
-        site_counts_from_record.fill(0);
+        buf_counts.fill(0);
 
         for &allele in site_gt.iter() {
             highest_allele = highest_allele.max(allele);
             if allele >= 0 {
-                site_counts_from_record[allele as usize] += 1;
+                buf_counts[allele as usize] += 1;
             }
         }
 
         total
             .add_site(
                 AlleleCounts::new(
-                    &site_counts_from_record[..(highest_allele as usize + 1)],
+                    &buf_counts[..(highest_allele as usize + 1)],
                     site_gt.len() as Count,
                 )
                 .unwrap(),
@@ -96,15 +96,10 @@ fn main() {
             let array_gt = array_gt.clone();
 
             std::thread::spawn(move || {
-                let mut site_counts_from_record = vec![0; max_distinct_alleles];
+                let mut buf_counts = vec![0; max_distinct_alleles];
 
                 for batch in rx {
-                    let r = process_job(
-                        &array_gt,
-                        alleles_per_site,
-                        &mut site_counts_from_record,
-                        batch,
-                    );
+                    let r = process_job(&array_gt, alleles_per_site, &mut buf_counts, batch);
                     res_tx.send(r).expect("still alive");
                 }
             })

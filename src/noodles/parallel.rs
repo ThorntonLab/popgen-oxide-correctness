@@ -33,7 +33,7 @@ where
     );
     let query = reader.query(&job.header, &region).unwrap();
 
-    let mut site_counts_from_record = Vec::<popgen::Count>::default();
+    let mut buf_counts = Vec::<popgen::Count>::default();
     let mut ret = Stat::default();
 
     let ploidy = 2;
@@ -42,12 +42,12 @@ where
         let record = result.unwrap();
 
         let num_alleles = 1 + record.alternate_bases().len();
-        if num_alleles > site_counts_from_record.len() {
-            site_counts_from_record.fill(0);
-            site_counts_from_record.resize(num_alleles, 0);
+        if num_alleles > buf_counts.len() {
+            buf_counts.fill(0);
+            buf_counts.resize(num_alleles, 0);
         } else {
-            site_counts_from_record.truncate(num_alleles);
-            site_counts_from_record.fill(0);
+            buf_counts.truncate(num_alleles);
+            buf_counts.fill(0);
         }
 
         let mut total_alleles = 0;
@@ -65,7 +65,7 @@ where
                         for entry in genotype.iter() {
                             let entry = entry.unwrap();
                             if let (Some(allele), _) = entry {
-                                site_counts_from_record[allele] += 1;
+                                buf_counts[allele] += 1;
                             }
                         }
                     }
@@ -79,7 +79,7 @@ where
         }
 
         ret.add_site(
-            AlleleCounts::new(&site_counts_from_record[..num_alleles], total_alleles).unwrap(),
+            AlleleCounts::new(&buf_counts[..num_alleles], total_alleles).unwrap(),
         )
         .unwrap();
     }

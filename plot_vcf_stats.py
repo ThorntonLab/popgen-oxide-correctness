@@ -5,11 +5,11 @@ import seaborn as sns
 from matplotlib.ticker import FixedLocator, FixedFormatter
 
 single = pl.read_csv("data/timing_single.csv", has_header=False,
-                     new_columns=["program", "chr", "stat", "time_total_us", "time_io_us"])
+                     new_columns=["program", "chr", "stat", "time_total_us", "time_compute_us"])
 parallel = pl.read_csv("data/timing_parallel.csv", has_header=False,
                        new_columns=["program", "chr", "stat", "time_total_us"]).with_columns(
     pl.lit(None).alias(
-        "time_io_us"))
+        "time_compute_us"))
 
 df = (pl.concat([
     single.select(["program", "chr", "stat", "time_total_us", "time_io_us"]),
@@ -17,7 +17,6 @@ df = (pl.concat([
 ], how="vertical_relaxed")).with_columns(
     pl.col("chr").str.extract(r"(genomes/ALL\.chr)?([0-9]+)(\.phase3)?.*", 2).cast(pl.Int64),
     pl.col("stat").str.extract(r"[A-Za-z(]*([0-9.]+)\)*", 1).cast(pl.Float64),
-    pl.col("time_total_us").sub(pl.col("time_io_us")).alias("time_not_io_us")
 ).sort(pl.col("chr"))
 
 df = df.with_columns(
@@ -114,5 +113,4 @@ def plot_time(raw_data, include_cond, bin, bin_name, ofile, *, log_x=False):
 
 plot_time(df, pl.col("program").str.ends_with("_parallel").not_(), "total", "Total", "vcf_stats_single.png")
 plot_time(df, pl.col("program").str.ends_with("_parallel"), "total", "Total", "vcf_stats_parallel.png")
-df.filter(pl.col("time_not_io_us").is_not_null()).select(["program", "chr", "time_not_io_us"]).write_csv("data/compute.csv")
-plot_time(df, pl.col("time_not_io_us").is_not_null(), "not_io", "Compute", "vcf_stats_compute.png")
+plot_time(df, pl.col("time_compute_us").is_not_null(), "compute", "Compute", "vcf_stats_compute.png")

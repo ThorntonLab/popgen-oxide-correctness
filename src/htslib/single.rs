@@ -26,7 +26,8 @@ fn main() {
         rust_htslib::bcf::IndexedReader::from_path(&options.vcf).expect("Error opening file.");
 
     let mut gt_buf = (ptr::null_mut(), 0);
-    let mut site_counts_from_record = Vec::<popgen::Count>::default();
+    let mut buf_alleles = Vec::<Option<i32>>::default();
+    let mut buf_counts = Vec::<popgen::Count>::default();
     let mut total = Diversity::default();
 
     let mut sac = SampleAlleleCounts::of_empty_sample_sets(NonZeroUsize::new(1).unwrap());
@@ -41,13 +42,7 @@ fn main() {
             let record = record_result.unwrap();
             let num_alleles = record.alleles().len();
 
-            if num_alleles > site_counts_from_record.len() {
-                site_counts_from_record.fill(0);
-                site_counts_from_record.resize(num_alleles, 0);
-            } else {
-                site_counts_from_record.truncate(num_alleles);
-                site_counts_from_record.fill(0);
-            }
+            buf_alleles.clear();
             drop(time_compute);
 
             let n = {
@@ -78,21 +73,32 @@ fn main() {
                     .chunks(unsafe { fmt_inner.as_ref_unchecked().n as usize })
                     .map(|s| s.split(|v| *v == i32::MIN + 1).next().unwrap());
 
-            let time_compute = timers.time("compute");
             let mut total_alleles = 0;
             for sample in it {
                 total_alleles += sample.len();
                 for allele in sample {
-                    match allele {
-                        0 => {}
-                        1 => {}
-                        a => site_counts_from_record[((a >> 1) - 1) as usize] += 1,
-                    }
+                    buf_alleles.push(match allele {
+                        0 | 1 => None,
+                        a => Some((a >> 1) - 1),
+                    });
                 }
             }
 
+            let time_compute = timers.time("compute");
+            if num_alleles > buf_counts.len() {
+                buf_counts.fill(0);
+                buf_counts.resize(num_alleles, 0);
+            } else {
+                buf_counts.truncate(num_alleles);
+                buf_counts.fill(0);
+            }
+
+            for a in buf_alleles.iter().flatten() {
+                buf_counts[*a as usize] += 1;
+            }
+
             sac.extend_sample_sets_from_site_iter(std::iter::once((
-                &site_counts_from_record[..num_alleles],
+                &buf_counts[..num_alleles],
                 total_alleles as Count,
             )))
             .unwrap();
