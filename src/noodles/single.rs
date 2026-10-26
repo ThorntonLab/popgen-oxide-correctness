@@ -29,7 +29,7 @@ fn main() {
 
     let header = bcf.read_header().unwrap();
 
-    let mut buf_alleles = Vec::<Option<i32>>::new();
+    let mut buf_alleles = Vec::<i32>::new();
     let mut buf_counts = Vec::<popgen::Count>::default();
     let mut total = Diversity::default();
 
@@ -60,7 +60,7 @@ fn main() {
                             for entry in genotype.iter() {
                                 let entry = entry.unwrap();
 
-                                buf_alleles.push(entry.0.map(|a| a as i32));
+                                buf_alleles.push(entry.0.map(|a| a as i32).unwrap_or(-1));
                             }
                         }
                         other => {
@@ -83,8 +83,10 @@ fn main() {
                 buf_counts.fill(0);
             }
 
-            for a in buf_alleles.iter().flatten() {
-                buf_counts[*a as usize] += 1;
+            for &a in buf_alleles.iter() {
+                if a >= 0 {
+                    buf_counts[a as usize] += 1;
+                }
             }
 
             sac.extend_sample_sets_from_site_iter(std::iter::once((

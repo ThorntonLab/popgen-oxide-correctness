@@ -26,7 +26,7 @@ fn main() {
         rust_htslib::bcf::IndexedReader::from_path(&options.vcf).expect("Error opening file.");
 
     let mut gt_buf = (ptr::null_mut(), 0);
-    let mut buf_alleles = Vec::<Option<i32>>::default();
+    let mut buf_alleles = Vec::<i32>::default();
     let mut buf_counts = Vec::<popgen::Count>::default();
     let mut total = Diversity::default();
 
@@ -76,8 +76,8 @@ fn main() {
             for sample in it {
                 for allele in sample {
                     buf_alleles.push(match allele {
-                        0 | 1 => None,
-                        a => Some((a >> 1) - 1),
+                        0 | 1 => -1,
+                        a => (a >> 1) - 1,
                     });
                 }
             }
@@ -91,8 +91,10 @@ fn main() {
                 buf_counts.fill(0);
             }
 
-            for a in buf_alleles.iter().flatten() {
-                buf_counts[*a as usize] += 1;
+            for &a in buf_alleles.iter() {
+                if a >= 0 {
+                    buf_counts[a as usize] += 1;
+                }
             }
 
             sac.extend_sample_sets_from_site_iter(std::iter::once((
