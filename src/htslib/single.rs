@@ -1,3 +1,4 @@
+use chrono::prelude::*;
 use clap::Parser;
 use itertools::Itertools;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
@@ -18,9 +19,7 @@ struct Options {
 
 fn main() {
     let options = Options::parse();
-    let timers = Timers::new();
-
-    let time_all = timers.time("all");
+    // let time_all = timers.time("all");
 
     let mut bcf =
         rust_htslib::bcf::IndexedReader::from_path(&options.vcf).expect("Error opening file.");
@@ -31,19 +30,26 @@ fn main() {
     let mut total = Diversity::default();
 
     let mut sac = SampleAlleleCounts::of_empty_sample_sets(NonZeroUsize::new(1).unwrap());
+    let mut ttl_compute = 0.0;
 
     for chunk in &bcf.records().chunks(1000) {
-        let time_compute = timers.time("compute");
+        //let time_compute = timers.time("compute");
+        let pre_compute = Utc::now();
         sac.clear();
-        drop(time_compute);
+        let post_compute = Utc::now();
+        ttl_compute += (post_compute - pre_compute).as_seconds_f64();
+        //drop(time_compute);
 
         for record_result in chunk {
-            let time_compute = timers.time("compute");
+            let pre_compute = Utc::now();
+            //let time_compute = timers.time("compute");
             let record = record_result.unwrap();
             let num_alleles = record.alleles().len();
 
             buf_alleles.clear();
-            drop(time_compute);
+            //drop(time_compute);
+            let post_compute = Utc::now();
+            ttl_compute += (post_compute - pre_compute).as_seconds_f64();
 
             let n = {
                 let format_values = unsafe {
@@ -82,7 +88,8 @@ fn main() {
                 }
             }
 
-            let time_compute = timers.time("compute");
+            let pre_compute = Utc::now();
+            //            let time_compute = timers.time("compute");
             if num_alleles > buf_counts.len() {
                 buf_counts.fill(0);
                 buf_counts.resize(num_alleles, 0);
@@ -102,24 +109,30 @@ fn main() {
                 buf_alleles.len() as Count,
             )))
             .unwrap();
-            drop(time_compute);
+            //drop(time_compute);
+            let post_compute = Utc::now();
+            ttl_compute += (post_compute - pre_compute).as_seconds_f64();
         }
 
-        let time_compute = timers.time("compute");
+        let pre_compute = Utc::now();
+        //let time_compute = timers.time("compute");
         total = total
             .try_reduce(Diversity::try_from_iter_sites(sac.iter_sample_set(0).unwrap()).unwrap())
             .unwrap();
-        drop(time_compute);
+        //drop(time_compute);
+        let post_compute = Utc::now();
+        ttl_compute += (post_compute - pre_compute).as_seconds_f64();
     }
 
-    drop(time_all);
+    //drop(time_all);
 
     println!(
-        "{},{},{:?},{},{}",
+        "{},{},{:?},{}",
         env!("CARGO_BIN_NAME"),
         options.vcf.display(),
         total,
-        timers.get("all").unwrap(),
-        timers.get("compute").unwrap(),
+        //timers.get("all").unwrap(),
+        //timers.get("compute").unwrap(),
+        ttl_compute,
     );
 }

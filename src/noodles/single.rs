@@ -1,3 +1,4 @@
+use chrono::prelude::*;
 use clap::Parser;
 use itertools::Itertools;
 use noodles::vcf::variant::record::AlternateBases;
@@ -19,34 +20,41 @@ struct Options {
 
 fn main() {
     let options = Options::parse();
-    let timers = Timers::new();
+    //let timers = Timers::new();
 
     let mut bcf = noodles::vcf::io::reader::Builder::default()
         .build_from_path(&options.vcf)
         .expect("Error opening file.");
 
-    let time_all = timers.time("all");
+    // let time_all = timers.time("all");
 
     let header = bcf.read_header().unwrap();
 
-    let mut buf_alleles = Vec::<i32>::new();
+    let mut buf_alleles = Vec::<i32>::default();
     let mut buf_counts = Vec::<popgen::Count>::default();
     let mut total = Diversity::default();
 
     let mut sac = SampleAlleleCounts::of_empty_sample_sets(NonZeroUsize::new(1).unwrap());
+    let mut ttl_compute = 0.0;
 
     for chunk in &bcf.records().chunks(1000) {
-        let time_compute = timers.time("compute");
+        // let time_compute = timers.time("compute");
+        let pre_compute = Utc::now();
         sac.clear();
-        drop(time_compute);
+        let post_compute = Utc::now();
+        ttl_compute += (post_compute - pre_compute).as_seconds_f64();
+        //drop(time_compute);
 
         for record_result in chunk {
-            let time_compute = timers.time("compute");
+            // let time_compute = timers.time("compute");
+                            let pre_compute = Utc::now();
             let record = record_result.unwrap();
             let num_alleles = 1 + record.alternate_bases().len();
-
             buf_alleles.clear();
-            drop(time_compute);
+                            let post_compute = Utc::now();
+                            ttl_compute += (post_compute - pre_compute).as_seconds_f64();
+
+            // drop(time_compute);
 
             for sample in record.samples().iter() {
                 if let Some(Some(value)) = sample
@@ -74,7 +82,8 @@ fn main() {
                 };
             }
 
-            let time_compute = timers.time("compute");
+            //  let time_compute = timers.time("compute");
+        let pre_compute = Utc::now();
             if num_alleles > buf_counts.len() {
                 buf_counts.fill(0);
                 buf_counts.resize(num_alleles, 0);
@@ -94,24 +103,30 @@ fn main() {
                 buf_alleles.len() as Count,
             )))
             .unwrap();
-            drop(time_compute);
+        let post_compute = Utc::now();
+        ttl_compute += (post_compute - pre_compute).as_seconds_f64();
+            //drop(time_compute);
         }
 
-        let time_compute = timers.time("compute");
+        //let time_compute = timers.time("compute");
+        let pre_compute = Utc::now();
         total = total
             .try_reduce(Diversity::try_from_iter_sites(sac.iter_sample_set(0).unwrap()).unwrap())
             .unwrap();
-        drop(time_compute);
+        let post_compute = Utc::now();
+        ttl_compute += (post_compute - pre_compute).as_seconds_f64();
+        //drop(time_compute);
     }
 
-    drop(time_all);
+    //drop(time_all);
 
     println!(
-        "{},{},{:?},{},{}",
+        "{},{},{:?},{}",
         env!("CARGO_BIN_NAME"),
         options.vcf.display(),
         total,
-        timers.get("all").unwrap(),
-        timers.get("compute").unwrap(),
+        ttl_compute,
+        //timers.get("all").unwrap(),
+        //timers.get("compute").unwrap(),
     );
 }
