@@ -5,15 +5,15 @@ import seaborn as sns
 from matplotlib.ticker import FixedLocator, FixedFormatter
 
 single = pl.read_csv("data/timing_single.csv", has_header=False,
-                     new_columns=["program", "chr", "stat", "time_total_us", "time_compute_us"])
+                     new_columns=["program", "chr", "stat", "time_total_sec", "time_compute_sec"])
 parallel = pl.read_csv("data/timing_parallel.csv", has_header=False,
-                       new_columns=["program", "chr", "stat", "time_total_us"]).with_columns(
+                       new_columns=["program", "chr", "stat", "time_total_sec"]).with_columns(
     pl.lit(None).alias(
-        "time_compute_us"))
+        "time_compute_sec"))
 
 df = (pl.concat([
-    single.select(["program", "chr", "stat", "time_total_us", "time_compute_us"]),
-    parallel.select(["program", "chr", "stat", "time_total_us", "time_compute_us"])
+    single.select(["program", "chr", "stat", "time_total_us", "time_compute_s"]),
+    parallel.select(["program", "chr", "stat", "time_total_us", "time_compute_s"])
 ], how="vertical_relaxed")).with_columns(
     pl.col("chr").str.extract(r"(genomes/ALL\.chr)?([0-9]+)(\.phase3)?.*", 2).cast(pl.Int64),
     pl.col("stat").str.extract(r"[A-Za-z(]*([0-9.]+)\)*", 1).cast(pl.Float64),
@@ -88,7 +88,8 @@ def plot_time(raw_data, include_cond, bin, bin_name, ofile, *, log_x=False):
 
     for c in sub.columns:
         if c.endswith("_us"):
-            sub = sub.with_columns((pl.col(c) / 1_000_000).alias(c.removesuffix("_us") + "_sec"))
+            # sub = sub.with_columns((pl.col(c) / 1_000_000).alias(c.removesuffix("_us") + "_sec"))
+            pass
 
     sns_plot = sns.lineplot(sub, hue="program_new", x="n_sites",
                             y=f"time_{bin}_sec", style="program_new", markers=True, dashes=False,

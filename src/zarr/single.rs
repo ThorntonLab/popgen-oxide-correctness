@@ -1,8 +1,7 @@
 use clap::Parser;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
-use popgen::{Count, SampleAlleleCounts};
-use popgen_oxide_correctness::Timers;
+use popgen::{AlleleID, SampleAlleleCounts};
 use std::num::NonZeroUsize;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -16,9 +15,9 @@ struct Options {
 
 fn main() {
     let options = Options::parse();
-    let timers = Timers::new();
 
-    let time_all = timers.time("all");
+    let time_start_all = chrono::Utc::now();
+    let mut time_compute_total = 0f64;
 
     let store = Arc::new(zarrs::filesystem::FilesystemStore::new(&options.zarr).unwrap());
 
@@ -36,53 +35,52 @@ fn main() {
     let mut buf_counts = vec![0; max_distinct_alleles];
 
     let shape = grid.array_shape();
+    // for consistency, use this even though we get a vec out already
+    let mut buf_alleles = Vec::<i32>::default();
     let alleles_per_site = shape[1] as usize * shape[2] as usize;
 
     let mut sac = SampleAlleleCounts::of_empty_sample_sets(NonZeroUsize::new(1).unwrap());
 
     for chunk_i in 0..n_chunks {
+        let time_start_compute = chrono::Utc::now();
         sac.clear();
+        time_compute_total += (chrono::Utc::now() - time_start_compute).as_seconds_f64();
+
         let chunk_gt = array_gt
             .retrieve_chunk::<Vec<i8>>(&[chunk_i, 0, 0])
             .unwrap();
 
         for site_gt in chunk_gt.chunks_exact(alleles_per_site) {
-            let time_compute = timers.time("compute");
+            let time_start_compute = chrono::Utc::now();
+            buf_alleles.clear();
+            time_compute_total += (chrono::Utc::now() - time_start_compute).as_seconds_f64();
 
-            let mut highest_allele = 0;
-            buf_counts.fill(0);
+            buf_alleles.extend(site_gt.iter().map(|&i| i as i32));
 
-            for &allele in site_gt {
-                highest_allele = highest_allele.max(allele);
-                if allele >= 0 {
-                    buf_counts[allele as usize] += 1;
-                }
-            }
-
-            sac.extend_sample_sets_from_site_iter(std::iter::once((
-                &buf_counts[..(highest_allele as usize + 1)],
-                site_gt.len() as Count,
-            )))
+            let time_start_compute = chrono::Utc::now();
+            sac.add_site(buf_alleles.iter().map(|a| match a {
+                &p if p >= 0 => Some(AlleleID::from(p as usize)),
+                _ => None,
+            }))
             .unwrap();
-
-            drop(time_compute);
+            time_compute_total += (chrono::Utc::now() - time_start_compute).as_seconds_f64();
         }
 
-        let time_compute = timers.time("compute");
+        let time_start_compute = chrono::Utc::now();
         total = total
             .try_reduce(Diversity::try_from_iter_sites(sac.iter_sample_set(0).unwrap()).unwrap())
             .unwrap();
-        drop(time_compute);
+        time_compute_total += (chrono::Utc::now() - time_start_compute).as_seconds_f64();
     }
 
-    drop(time_all);
+    let time_all = (chrono::Utc::now() - time_start_all).as_seconds_f64();
 
     println!(
         "{},{},{:?},{},{}",
         env!("CARGO_BIN_NAME"),
         options.zarr.display(),
         total,
-        timers.get("all").unwrap(),
-        timers.get("compute").unwrap(),
+        time_all,
+        time_compute_total,
     );
 }

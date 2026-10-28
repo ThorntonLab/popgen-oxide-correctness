@@ -1,13 +1,11 @@
 use clap::Parser;
 use itertools::Itertools;
-use noodles::vcf::variant::record::AlternateBases;
 use noodles::vcf::variant::record::samples::Sample;
 use noodles::vcf::variant::record::samples::keys::key;
 use noodles::vcf::variant::record::samples::series::Value;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
-use popgen::{Count, SampleAlleleCounts};
-use popgen_oxide_correctness::Timers;
+use popgen::{AlleleID, SampleAlleleCounts};
 use std::num::NonZeroUsize;
 use std::path::PathBuf;
 
@@ -19,34 +17,33 @@ struct Options {
 
 fn main() {
     let options = Options::parse();
-    let timers = Timers::new();
+
+    let time_start_all = chrono::Utc::now();
+    let mut time_compute_total = 0f64;
 
     let mut bcf = noodles::vcf::io::reader::Builder::default()
         .build_from_path(&options.vcf)
         .expect("Error opening file.");
 
-    let time_all = timers.time("all");
-
     let header = bcf.read_header().unwrap();
 
     let mut buf_alleles = Vec::<i32>::new();
-    let mut buf_counts = Vec::<popgen::Count>::default();
     let mut total = Diversity::default();
 
     let mut sac = SampleAlleleCounts::of_empty_sample_sets(NonZeroUsize::new(1).unwrap());
 
     for chunk in &bcf.records().chunks(1000) {
-        let time_compute = timers.time("compute");
+        let time_start_compute = chrono::Utc::now();
         sac.clear();
-        drop(time_compute);
+        time_compute_total += (chrono::Utc::now() - time_start_compute).as_seconds_f64();
 
         for record_result in chunk {
-            let time_compute = timers.time("compute");
+            let time_start_compute = chrono::Utc::now();
             let record = record_result.unwrap();
-            let num_alleles = 1 + record.alternate_bases().len();
+            // let num_alleles = 1 + record.alternate_bases().len();
 
             buf_alleles.clear();
-            drop(time_compute);
+            time_compute_total += (chrono::Utc::now() - time_start_compute).as_seconds_f64();
 
             for sample in record.samples().iter() {
                 if let Some(Some(value)) = sample
@@ -74,44 +71,30 @@ fn main() {
                 };
             }
 
-            let time_compute = timers.time("compute");
-            if num_alleles > buf_counts.len() {
-                buf_counts.fill(0);
-                buf_counts.resize(num_alleles, 0);
-            } else {
-                buf_counts.truncate(num_alleles);
-                buf_counts.fill(0);
-            }
-
-            for &a in buf_alleles.iter() {
-                if a >= 0 {
-                    buf_counts[a as usize] += 1;
-                }
-            }
-
-            sac.extend_sample_sets_from_site_iter(std::iter::once((
-                &buf_counts[..num_alleles],
-                buf_alleles.len() as Count,
-            )))
+            let time_start_compute = chrono::Utc::now();
+            sac.add_site(buf_alleles.iter().map(|a| match a {
+                &p if p >= 0 => Some(AlleleID::from(p as usize)),
+                _ => None,
+            }))
             .unwrap();
-            drop(time_compute);
+            time_compute_total += (chrono::Utc::now() - time_start_compute).as_seconds_f64();
         }
 
-        let time_compute = timers.time("compute");
+        let time_start_compute = chrono::Utc::now();
         total = total
             .try_reduce(Diversity::try_from_iter_sites(sac.iter_sample_set(0).unwrap()).unwrap())
             .unwrap();
-        drop(time_compute);
+        time_compute_total += (chrono::Utc::now() - time_start_compute).as_seconds_f64();
     }
 
-    drop(time_all);
+    let time_all = (chrono::Utc::now() - time_start_all).as_seconds_f64();
 
     println!(
         "{},{},{:?},{},{}",
         env!("CARGO_BIN_NAME"),
         options.vcf.display(),
         total,
-        timers.get("all").unwrap(),
-        timers.get("compute").unwrap(),
+        time_all,
+        time_compute_total,
     );
 }

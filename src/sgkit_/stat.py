@@ -32,4 +32,4 @@ pi = sg.diversity(ds)["stat_diversity"].sum().to_numpy().item()
 times.append(time.monotonic_ns())
 
 program_name = "sgkit_single" if args.single else "sgkit_parallel"
-print(program_name, chr, f"Diversity({pi})", (times[1] - times[0]) // 1000, "", sep=",")
+print(program_name, chr, f"Diversity({pi})", (times[1] - times[0]) / 1_000_000, "", sep=",")

@@ -3,7 +3,6 @@ use popgen::AlleleCounts;
 use popgen::stats::Diversity;
 use popgen::stats::UnpolarisedSiteStat;
 use popgen::traits::TryReduce;
-use popgen_oxide_correctness::Timers;
 use rust_htslib::bcf::{HeaderRecord, Read};
 use rust_htslib::htslib;
 use std::collections::HashMap;
@@ -99,7 +98,6 @@ struct Options {
 
 fn main() {
     let options = Options::parse();
-    let timers = Timers::new();
 
     let fname = options.vcf.file_name().unwrap().to_string_lossy();
     let chr_no = fname
@@ -111,8 +109,7 @@ fn main() {
 
     let path = Arc::from(options.vcf);
 
-    let time_all = timers.time("all");
-
+    let time_start_all = chrono::Utc::now();
     let bcf = rust_htslib::bcf::IndexedReader::from_path(&path).expect("Error opening file.");
     let header = bcf.header().clone();
 
@@ -178,13 +175,13 @@ fn main() {
         .into_iter()
         .fold(Diversity::default(), |a, b| a.try_reduce(b).unwrap());
 
-    drop(time_all);
+    let time_all = (chrono::Utc::now() - time_start_all).as_seconds_f64();
 
     println!(
         "{},{},{:?},{},",
         env!("CARGO_BIN_NAME"),
         chr_no,
         total,
-        timers.get("all").unwrap(),
+        time_all,
     );
 }

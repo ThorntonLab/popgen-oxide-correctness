@@ -95,7 +95,6 @@ struct Options {
 
 fn main() {
     let options = Options::parse();
-    let timers = Timers::new();
 
     let fname = options.vcf.file_name().unwrap().to_string_lossy();
     let chr_no = fname
@@ -107,7 +106,7 @@ fn main() {
 
     let path = Arc::<Path>::from(options.vcf);
 
-    let time_all = timers.time("all");
+    let time_start_all = chrono::Utc::now();
 
     let index = noodles::tabix::fs::read(format!("{}.tbi", (*path).display())).unwrap();
     let mut vcf = noodles::vcf::io::indexed_reader::Builder::default()
@@ -178,13 +177,13 @@ fn main() {
         .into_iter()
         .fold(Diversity::default(), |a, b| a.try_reduce(b).unwrap());
 
-    drop(time_all);
+    let time_all = (chrono::Utc::now() - time_start_all).as_seconds_f64();
 
     println!(
         "{},{},{:?},{},",
         env!("CARGO_BIN_NAME"),
         chr_no,
         total,
-        timers.get("all").unwrap(),
+        time_all,
     );
 }

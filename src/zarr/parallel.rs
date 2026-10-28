@@ -2,7 +2,6 @@ use clap::Parser;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
 use popgen::{AlleleCounts, Count};
-use popgen_oxide_correctness::Timers;
 use std::path::PathBuf;
 use std::sync::Arc;
 use zarrs::array::Array;
@@ -61,11 +60,10 @@ struct Options {
 
 fn main() {
     let options = Options::parse();
-    let timers = Timers::new();
 
     let store = Arc::new(FilesystemStore::new(&options.zarr).unwrap());
 
-    let time_all = timers.time("all");
+    let time_start_all = chrono::Utc::now();
 
     let array_gt = Arc::new(Array::open(store.clone(), "/call_genotype").unwrap());
 
@@ -118,13 +116,13 @@ fn main() {
         .into_iter()
         .fold(Diversity::default(), |a, b| a.try_reduce(b).unwrap());
 
-    drop(time_all);
+    let time_all = (chrono::Utc::now() - time_start_all).as_seconds_f64();
 
     println!(
         "{},{},{:?},{},",
         env!("CARGO_BIN_NAME"),
         options.zarr.display(),
         total,
-        timers.get("all").unwrap(),
+        time_all,
     );
 }
