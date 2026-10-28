@@ -21,6 +21,7 @@ fn main() {
     let options = Options::parse();
     // let time_all = timers.time("all");
 
+    let begin_work_flow = Utc::now();
     let mut bcf =
         rust_htslib::bcf::IndexedReader::from_path(&options.vcf).expect("Error opening file.");
 
@@ -137,16 +138,18 @@ fn main() {
         let post_compute = Utc::now();
         ttl_compute += (post_compute - pre_compute).as_seconds_f64();
     }
+    let ttl_workflow_time = (Utc::now() - begin_work_flow).as_seconds_f64();
 
     //drop(time_all);
 
     println!(
-        "{},{},{:?},{}",
+        "{},{},{:?},{},{}",
         env!("CARGO_BIN_NAME"),
         options.vcf.display(),
         total,
         //timers.get("all").unwrap(),
         //timers.get("compute").unwrap(),
+        ttl_workflow_time,
         ttl_compute,
     );
 }

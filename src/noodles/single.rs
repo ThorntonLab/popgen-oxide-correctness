@@ -22,6 +22,7 @@ fn main() {
     let options = Options::parse();
     //let timers = Timers::new();
 
+    let begin_work_flow = Utc::now();
     let mut bcf = noodles::vcf::io::reader::Builder::default()
         .build_from_path(&options.vcf)
         .expect("Error opening file.");
@@ -131,14 +132,16 @@ fn main() {
         ttl_compute += (post_compute - pre_compute).as_seconds_f64();
         //drop(time_compute);
     }
+    let ttl_workflow_time = (Utc::now() - begin_work_flow).as_seconds_f64();
 
     //drop(time_all);
 
     println!(
-        "{},{},{:?},{}",
+        "{},{},{:?},{},{}",
         env!("CARGO_BIN_NAME"),
         options.vcf.display(),
         total,
+        ttl_workflow_time,
         ttl_compute,
         //timers.get("all").unwrap(),
         //timers.get("compute").unwrap(),
