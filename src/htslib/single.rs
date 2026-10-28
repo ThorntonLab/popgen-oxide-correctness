@@ -90,25 +90,39 @@ fn main() {
 
             let pre_compute = Utc::now();
             //            let time_compute = timers.time("compute");
-            if num_alleles > buf_counts.len() {
-                buf_counts.fill(0);
-                buf_counts.resize(num_alleles, 0);
-            } else {
-                buf_counts.truncate(num_alleles);
-                buf_counts.fill(0);
-            }
+            //if num_alleles > buf_counts.len() {
+            //    buf_counts.fill(0);
+            //    buf_counts.resize(num_alleles, 0);
+            //} else {
+            //    buf_counts.truncate(num_alleles);
+            //    buf_counts.fill(0);
+            //}
 
-            for &a in buf_alleles.iter() {
-                if a >= 0 {
-                    buf_counts[a as usize] += 1;
+            //for &a in buf_alleles.iter() {
+            //    if a >= 0 {
+            //        buf_counts[a as usize] += 1;
+            //    }
+            //}
+            // assert_eq!(
+            //     num_alleles as i32,
+            //     *buf_alleles.iter().max().unwrap() + 1,
+            //     "{:?}",
+            //     &buf_counts[0..num_alleles]
+            // );
+
+            sac.add_site(buf_alleles.iter().map(|&i| {
+                if i >= 0 {
+                    Some((i as usize).into())
+                } else {
+                    None
                 }
-            }
-
-            sac.extend_sample_sets_from_site_iter(std::iter::once((
-                &buf_counts[..num_alleles],
-                buf_alleles.len() as Count,
-            )))
+            }))
             .unwrap();
+            //sac.extend_sample_sets_from_site_iter(std::iter::once((
+            //    &buf_counts[..num_alleles],
+            //    buf_alleles.len() as Count,
+            //)))
+            //.unwrap();
             //drop(time_compute);
             let post_compute = Utc::now();
             ttl_compute += (post_compute - pre_compute).as_seconds_f64();
