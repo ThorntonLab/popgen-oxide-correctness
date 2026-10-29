@@ -114,4 +114,4 @@ def plot_time(raw_data, include_cond, bin, bin_name, ofile, *, log_x=False):
 
 plot_time(df, pl.col("program").str.ends_with("_parallel").not_(), "total", "Total", "vcf_stats_single.png")
 plot_time(df, pl.col("program").str.ends_with("_parallel"), "total", "Total", "vcf_stats_parallel.png")
-plot_time(df, pl.col("time_compute_us").is_not_null(), "compute", "Compute", "vcf_stats_compute.png")
+plot_time(df, pl.col("time_compute_sec").is_not_null(), "compute", "Compute", "vcf_stats_compute.png")
