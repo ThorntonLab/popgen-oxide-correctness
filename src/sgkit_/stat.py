@@ -23,13 +23,13 @@ import numpy as np
 
 chr = args.path.parts[-1].removeprefix("ALL.chr").removesuffix(".phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz.zarr")
 
-times = [time.monotonic_ns()]
+time_all_start = time.perf_counter()
 
 ds = sg.load_dataset(args.path, consolidated=False)
 ds["sample_cohort"] = ("samples", np.zeros(ds.sizes["samples"], dtype=np.int32))
 
 pi = sg.diversity(ds)["stat_diversity"].sum().to_numpy().item()
-times.append(time.monotonic_ns())
+time_all = time.perf_counter() - time_all_start
 
 program_name = "sgkit_single" if args.single else "sgkit_parallel"
-print(program_name, chr, f"Diversity({pi})", (times[1] - times[0]) / 1_000_000, "", sep=",")
+print(program_name, chr, f"Diversity({pi})", time_all, "", sep=",")
