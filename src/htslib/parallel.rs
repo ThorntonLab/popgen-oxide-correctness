@@ -29,62 +29,66 @@ where
 
     for result in reader.records() {
         let record = result.unwrap();
+        let pos = record.pos();
+        if pos >= (job.start as i64) && pos <= (job.end.unwrap_or(u64::MAX) as i64) {
+            let num_alleles = record.alleles().len();
 
-        let num_alleles = record.alleles().len();
-
-        if num_alleles > site_counts_from_record.len() {
-            site_counts_from_record.fill(0);
-            site_counts_from_record.resize(num_alleles, 0);
-        } else {
-            site_counts_from_record.truncate(num_alleles);
-            site_counts_from_record.fill(0);
-        }
-
-        let n = {
-            let format_values = unsafe {
-                htslib::bcf_get_format_values(
-                    record.header().as_ptr(),
-                    record.inner,
-                    c"GT".as_ptr(),
-                    &mut gt_buf.0,
-                    &mut gt_buf.1,
-                    htslib::BCF_HT_INT as i32,
-                )
-            };
-            match format_values {
-                -1 | -2 => panic!("err"),
-                -3 => panic!("empty"),
-                ret => ret,
+            if num_alleles > site_counts_from_record.len() {
+                site_counts_from_record.fill(0);
+                site_counts_from_record.resize(num_alleles, 0);
+            } else {
+                site_counts_from_record.truncate(num_alleles);
+                site_counts_from_record.fill(0);
             }
-        };
 
-        let fmt_inner =
-            unsafe { htslib::bcf_get_fmt(record.header().as_ptr(), record.inner, c"GT".as_ptr()) };
+            let n = {
+                let format_values = unsafe {
+                    htslib::bcf_get_format_values(
+                        record.header().as_ptr(),
+                        record.inner,
+                        c"GT".as_ptr(),
+                        &mut gt_buf.0,
+                        &mut gt_buf.1,
+                        htslib::BCF_HT_INT as i32,
+                    )
+                };
+                match format_values {
+                    -1 | -2 => panic!("err"),
+                    -3 => panic!("empty"),
+                    ret => ret,
+                }
+            };
 
-        let it = unsafe { slice::from_raw_parts(gt_buf.0.cast_const().cast::<i32>(), n as usize) }
-            .chunks(unsafe { fmt_inner.as_ref_unchecked().n as usize })
-            .map(|s| s.split(|v| *v == i32::MIN + 1).next().unwrap());
+            let fmt_inner = unsafe {
+                htslib::bcf_get_fmt(record.header().as_ptr(), record.inner, c"GT".as_ptr())
+            };
 
-        let mut total_alleles = 0;
-        for sample in it {
-            total_alleles += sample.len();
-            for allele in sample {
-                match allele {
-                    0 => {}
-                    1 => {}
-                    a => site_counts_from_record[((a >> 1) - 1) as usize] += 1,
+            let it =
+                unsafe { slice::from_raw_parts(gt_buf.0.cast_const().cast::<i32>(), n as usize) }
+                    .chunks(unsafe { fmt_inner.as_ref_unchecked().n as usize })
+                    .map(|s| s.split(|v| *v == i32::MIN + 1).next().unwrap());
+
+            let mut total_alleles = 0;
+            for sample in it {
+                total_alleles += sample.len();
+                for allele in sample {
+                    match allele {
+                        0 => {}
+                        1 => {}
+                        a => site_counts_from_record[((a >> 1) - 1) as usize] += 1,
+                    }
                 }
             }
-        }
 
-        ret.add_site(
-            AlleleCounts::new(
-                &site_counts_from_record[..num_alleles],
-                total_alleles as i64,
+            ret.add_site(
+                AlleleCounts::new(
+                    &site_counts_from_record[..num_alleles],
+                    total_alleles as i64,
+                )
+                .unwrap(),
             )
-            .unwrap(),
-        )
-        .unwrap();
+            .unwrap();
+        }
     }
 
     ret
