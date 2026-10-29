@@ -30,7 +30,9 @@ where
     for result in reader.records() {
         let record = result.unwrap();
         let pos = record.pos();
-        if pos >= (job.start as i64) && pos <= (job.end.unwrap_or(u64::MAX) as i64) {
+        // We need < for the second comparison as the last site will
+        // also be processed by the next chunk for which it is the start.
+        if pos >= (job.start as i64) && pos < (job.end.unwrap_or(u64::MAX) as i64) {
             let num_alleles = record.alleles().len();
 
             if num_alleles > site_counts_from_record.len() {
