@@ -32,7 +32,6 @@ fn main() {
         let array_variant_allele = Array::open(store.clone(), "/variant_allele").unwrap();
         array_variant_allele.shape()[1] as usize
     };
-    let mut buf_counts = vec![0; max_distinct_alleles];
 
     let shape = grid.array_shape();
     // for consistency, use this even though we get a vec out already

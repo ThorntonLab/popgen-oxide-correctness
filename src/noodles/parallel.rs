@@ -8,7 +8,6 @@ use noodles::vcf::variant::record::samples::series::Value;
 use popgen::AlleleCounts;
 use popgen::stats::{Diversity, UnpolarisedSiteStat};
 use popgen::traits::TryReduce;
-use popgen_oxide_correctness::Timers;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -78,10 +77,8 @@ where
             };
         }
 
-        ret.add_site(
-            AlleleCounts::new(&buf_counts[..num_alleles], total_alleles).unwrap(),
-        )
-        .unwrap();
+        ret.add_site(AlleleCounts::new(&buf_counts[..num_alleles], total_alleles).unwrap())
+            .unwrap();
     }
 
     ret
