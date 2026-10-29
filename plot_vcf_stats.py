@@ -12,8 +12,8 @@ parallel = pl.read_csv("data/timing_parallel.csv", has_header=False,
         "time_compute_sec"))
 
 df = (pl.concat([
-    single.select(["program", "chr", "stat", "time_total_us", "time_compute_s"]),
-    parallel.select(["program", "chr", "stat", "time_total_us", "time_compute_s"])
+    single.select(["program", "chr", "stat", "time_total_sec", "time_compute_sec"]),
+    parallel.select(["program", "chr", "stat", "time_total_sec", "time_compute_sec"])
 ], how="vertical_relaxed")).with_columns(
     pl.col("chr").str.extract(r"(genomes/ALL\.chr)?([0-9]+)(\.phase3)?.*", 2).cast(pl.Int64),
     pl.col("stat").str.extract(r"[A-Za-z(]*([0-9.]+)\)*", 1).cast(pl.Float64),
