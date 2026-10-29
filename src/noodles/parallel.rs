@@ -25,11 +25,9 @@ where
     R: noodles::bgzf::io::Seek + noodles::bgzf::io::BufRead,
     Stat: Default + UnpolarisedSiteStat,
 {
-    let region = Region::new(
-        job.contig.clone(),
-        Position::try_from(job.start).unwrap()
-            ..=Position::try_from(job.end.unwrap_or(usize::MAX)).unwrap(),
-    );
+    let region_start = Position::try_from(job.start).unwrap();
+    let region_end = Position::try_from(job.end.unwrap_or(usize::MAX)).unwrap();
+    let region = Region::new(job.contig.clone(), region_start..=region_end);
     let query = reader.query(&job.header, &region).unwrap();
 
     let mut buf_counts = Vec::<popgen::Count>::default();
@@ -39,46 +37,50 @@ where
 
     for result in query.records() {
         let record = result.unwrap();
+        let pos = record.variant_start().unwrap().unwrap();
+        if pos >= region_start && pos < region_end {
+            let num_alleles = 1 + record.alternate_bases().len();
+            if num_alleles > buf_counts.len() {
+                buf_counts.fill(0);
+                buf_counts.resize(num_alleles, 0);
+            } else {
+                buf_counts.truncate(num_alleles);
+                buf_counts.fill(0);
+            }
 
-        let num_alleles = 1 + record.alternate_bases().len();
-        if num_alleles > buf_counts.len() {
-            buf_counts.fill(0);
-            buf_counts.resize(num_alleles, 0);
-        } else {
-            buf_counts.truncate(num_alleles);
-            buf_counts.fill(0);
-        }
+            let mut total_alleles = 0;
 
-        let mut total_alleles = 0;
-
-        for sample in record.samples().iter() {
-            total_alleles += ploidy;
-            if let Some(Some(value)) = sample
-                // get the GT field
-                .get(&job.header, key::GENOTYPE)
-                .transpose()
-                .unwrap()
-            {
-                match value {
-                    Value::Genotype(genotype) => {
-                        for entry in genotype.iter() {
-                            let entry = entry.unwrap();
-                            if let (Some(allele), _) = entry {
-                                buf_counts[allele] += 1;
+            for sample in record.samples().iter() {
+                total_alleles += ploidy;
+                if let Some(Some(value)) = sample
+                    // get the GT field
+                    .get(&job.header, key::GENOTYPE)
+                    .transpose()
+                    .unwrap()
+                {
+                    match value {
+                        Value::Genotype(genotype) => {
+                            for entry in genotype.iter() {
+                                let entry = entry.unwrap();
+                                if let (Some(allele), _) = entry {
+                                    buf_counts[allele] += 1;
+                                }
                             }
                         }
+                        other => {
+                            // panic because this has basically no reason to happen
+                            dbg!(other);
+                            panic!(
+                                "parsed a genotype field and didn't get a genotype enum variant!"
+                            );
+                        }
                     }
-                    other => {
-                        // panic because this has basically no reason to happen
-                        dbg!(other);
-                        panic!("parsed a genotype field and didn't get a genotype enum variant!");
-                    }
-                }
-            };
-        }
+                };
+            }
 
-        ret.add_site(AlleleCounts::new(&buf_counts[..num_alleles], total_alleles).unwrap())
-            .unwrap();
+            ret.add_site(AlleleCounts::new(&buf_counts[..num_alleles], total_alleles).unwrap())
+                .unwrap();
+        }
     }
 
     ret
