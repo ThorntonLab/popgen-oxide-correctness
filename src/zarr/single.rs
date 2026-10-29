@@ -28,10 +28,10 @@ fn main() {
     let grid = array_gt.chunk_grid();
     let n_chunks = grid.grid_shape()[0];
 
-    let max_distinct_alleles = {
-        let array_variant_allele = Array::open(store.clone(), "/variant_allele").unwrap();
-        array_variant_allele.shape()[1] as usize
-    };
+    // let max_distinct_alleles = {
+    //     let array_variant_allele = Array::open(store.clone(), "/variant_allele").unwrap();
+    //     array_variant_allele.shape()[1] as usize
+    // };
 
     let shape = grid.array_shape();
     // for consistency, use this even though we get a vec out already
