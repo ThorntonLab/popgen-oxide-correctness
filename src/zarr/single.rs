@@ -16,7 +16,7 @@ struct Options {
 fn main() {
     let options = Options::parse();
 
-    let time_start_all = chrono::Utc::now();
+    let time_all_start = chrono::Utc::now();
     let mut time_compute_total = 0f64;
 
     let store = Arc::new(zarrs::filesystem::FilesystemStore::new(&options.zarr).unwrap());
@@ -72,7 +72,7 @@ fn main() {
         time_compute_total += (chrono::Utc::now() - time_start_compute).as_seconds_f64();
     }
 
-    let time_all = (chrono::Utc::now() - time_start_all).as_seconds_f64();
+    let time_all = (chrono::Utc::now() - time_all_start).as_seconds_f64();
 
     println!(
         "{},{},{:?},{},{}",

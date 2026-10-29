@@ -109,7 +109,7 @@ fn main() {
 
     let path = Arc::from(options.vcf);
 
-    let time_start_all = chrono::Utc::now();
+    let time_all_start = chrono::Utc::now();
     let bcf = rust_htslib::bcf::IndexedReader::from_path(&path).expect("Error opening file.");
     let header = bcf.header().clone();
 
@@ -175,7 +175,7 @@ fn main() {
         .into_iter()
         .fold(Diversity::default(), |a, b| a.try_reduce(b).unwrap());
 
-    let time_all = (chrono::Utc::now() - time_start_all).as_seconds_f64();
+    let time_all = (chrono::Utc::now() - time_all_start).as_seconds_f64();
 
     println!(
         "{},{},{:?},{},",

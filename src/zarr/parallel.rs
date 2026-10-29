@@ -63,7 +63,7 @@ fn main() {
 
     let store = Arc::new(FilesystemStore::new(&options.zarr).unwrap());
 
-    let time_start_all = chrono::Utc::now();
+    let time_all_start = chrono::Utc::now();
 
     let array_gt = Arc::new(Array::open(store.clone(), "/call_genotype").unwrap());
 
@@ -116,7 +116,7 @@ fn main() {
         .into_iter()
         .fold(Diversity::default(), |a, b| a.try_reduce(b).unwrap());
 
-    let time_all = (chrono::Utc::now() - time_start_all).as_seconds_f64();
+    let time_all = (chrono::Utc::now() - time_all_start).as_seconds_f64();
 
     println!(
         "{},{},{:?},{},",

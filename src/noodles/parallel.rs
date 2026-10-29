@@ -103,7 +103,7 @@ fn main() {
 
     let path = Arc::<Path>::from(options.vcf);
 
-    let time_start_all = chrono::Utc::now();
+    let time_all_start = chrono::Utc::now();
 
     let index = noodles::tabix::fs::read(format!("{}.tbi", (*path).display())).unwrap();
     let mut vcf = noodles::vcf::io::indexed_reader::Builder::default()
@@ -174,7 +174,7 @@ fn main() {
         .into_iter()
         .fold(Diversity::default(), |a, b| a.try_reduce(b).unwrap());
 
-    let time_all = (chrono::Utc::now() - time_start_all).as_seconds_f64();
+    let time_all = (chrono::Utc::now() - time_all_start).as_seconds_f64();
 
     println!(
         "{},{},{:?},{},",
