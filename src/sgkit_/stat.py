@@ -21,6 +21,13 @@ if args.single:
 import sgkit as sg
 import numpy as np
 
+# try to trigger numba JIT with a dummy dataset
+time_warmup_start = time.perf_counter()
+dummy_ds = sg.load_dataset("empty.vcf.zarr")
+dummy_ds["sample_cohort"] = ("samples", np.zeros(dummy_ds.sizes["samples"], dtype=np.int32))
+sg.diversity(dummy_ds)["stat_diversity"].sum().to_numpy().item()
+print(time.perf_counter() - time_warmup_start)
+
 chr = args.path.parts[-1].removeprefix("ALL.chr").removesuffix(".phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz.zarr")
 
 time_all_start = time.perf_counter()

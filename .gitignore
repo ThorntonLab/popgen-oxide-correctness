@@ -11,4 +11,5 @@ genomes/
 data/
 *.png
 *.zarr/
-
+!empty.vcf
+!empty.vcf.zarr/
