@@ -67,16 +67,23 @@ renames = pl.DataFrame({
         "pg_gpu (Python)",
         "Zarr-based (Rust)",
     ],
-    "legend_order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 })
 
 palette_colors = sns.color_palette("colorblind").as_hex()
-progs = renames["program_new", "legend_order"].sort(by="legend_order")["program_new"].unique()
-palette = dict()
-for p, c in zip(progs.to_list(), palette_colors):
-    palette[p] = c
 
-print(palette)
+marker_cycle = ["o", "s", "^", "D", "v", "P", "X", "*", "<", ">"]
+renames = renames.with_columns(
+    pl.col("program")
+    .str.replace("_parallel", "")
+    .str.replace("_single", "")
+    .alias("prog_base")
+)
+
+program_markers = dict(zip(renames["prog_base"], marker_cycle))
+program_colors = dict(zip(
+    renames["prog_base"],
+    sns.color_palette("colorblind", len(renames["prog_base"]))
+))
 
 
 def plot_time(raw_data, include_cond, bin, bin_name, ofile, *, log_x=False):
@@ -84,18 +91,33 @@ def plot_time(raw_data, include_cond, bin, bin_name, ofile, *, log_x=False):
         include_cond
     ).join(
         renames, on="program"
-    ).sort(pl.col("legend_order"))
+    ).join(
+        raw_data
+        .group_by("program")
+        .agg(
+            pl.col("time_total_sec")
+            .max()
+            .alias("slowest")
+        ), on="program"
+    ).sort(pl.col("slowest"))
 
     for c in sub.columns:
         if c.endswith("_us"):
             # sub = sub.with_columns((pl.col(c) / 1_000_000).alias(c.removesuffix("_us") + "_sec"))
             pass
 
-    sns_plot = sns.lineplot(sub, hue="program_new", x="n_sites",
-                            y=f"time_{bin}_sec", style="program_new", markers=True, dashes=False,
-                            linewidth=3,
-                            markersize=10,
-                            palette=palette)
+    sns_plot = sns.lineplot(
+        sub,
+        x="n_sites",
+        y=f"time_{bin}_sec",
+        hue="prog_base",
+        style="prog_base",
+        palette=program_colors,
+        markers=program_markers,
+        dashes=False,
+        linewidth=3,
+        markersize=10,
+    )
 
     plt.xlim(left=10 ** 6)
     sns_plot.legend(title="Program")
@@ -111,7 +133,6 @@ def plot_time(raw_data, include_cond, bin, bin_name, ofile, *, log_x=False):
     plt.savefig(ofile)
     plt.clf()
 
-
-plot_time(df, pl.col("program").str.ends_with("_parallel").not_(), "total", "Total", "vcf_stats_single.png")
-plot_time(df, pl.col("program").str.ends_with("_parallel"), "total", "Total", "vcf_stats_parallel.png")
-plot_time(df, pl.col("time_compute_sec").is_not_null(), "compute", "Compute", "vcf_stats_compute.png")
+    plot_time(df, pl.col("program").str.ends_with("_parallel").not_(), "total", "Total", "vcf_stats_single.png")
+    plot_time(df, pl.col("program").str.ends_with("_parallel"), "total", "Total", "vcf_stats_parallel.png")
+    plot_time(df, pl.col("time_compute_sec").is_not_null(), "compute", "Compute", "vcf_stats_compute.png")
