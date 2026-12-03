@@ -32,7 +32,8 @@ titlelist = ["f2", "f3", "f4"]
 for idx, ax in enumerate(g.axes.flat):
     ax.set_title(titlelist[idx])
 g.tight_layout()
-plt.savefig("tskit_sim_split_perf.png")
+plt.savefig("tskit_sim_split_perf.png", dpi=300)
+plt.savefig("tskit_sim_split_perf.tiff", dpi=300)
 
 # Now, we drop load_time so that we just plot compute time
 compute_time = raw_data[raw_data["time_type"] != "load"].groupby(
@@ -48,4 +49,5 @@ titlelist = ["f2", "f3", "f4"]
 for idx, ax in enumerate(g.axes.flat):
     ax.set_title(titlelist[idx])
 g.tight_layout()
-plt.savefig("tskit_sim_split_perf_compute.png")
+plt.savefig("tskit_sim_split_perf_compute.png", dpi=300)
+plt.savefig("tskit_sim_split_perf_compute.tiff", dpi=300)

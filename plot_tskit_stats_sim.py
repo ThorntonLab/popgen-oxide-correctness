@@ -39,7 +39,7 @@ def plot_count_plus_diversity_time(raw_data, ofile):
     # sns_plot.set(xscale="log")
     sns_plot.set(ylabel="Compute time (seconds)")
     sns_plot.set(xlabel="Number of sites")
-    plt.savefig(ofile)
+    plt.savefig(ofile, dpi=300)
     plt.clf()
 
 
@@ -75,7 +75,7 @@ def plot_load_plus_count_plus_diversity_time(raw_data, ofile):
     sns_plot.set(xscale="log")
     sns_plot.set(ylabel="Load plus compute time (seconds)")
     sns_plot.set(xlabel="Genome length (bp)")
-    plt.savefig(ofile)
+    plt.savefig(ofile, dpi=300)
 
 # clear the figure!
     plt.clf()
@@ -94,12 +94,19 @@ def summarize_rust_vs_tskit_diversity_values(raw_data):
 
 raw_data = pandas.read_csv("tskit_sim_perf.txt", sep=" ")
 plot_count_plus_diversity_time(raw_data, "tskit_sim_total_diversity_time.png")
+plot_count_plus_diversity_time(raw_data, "tskit_sim_total_diversity_time.tiff")
 plot_load_plus_count_plus_diversity_time(
     raw_data, "tskit_sim_total_diversity_time_plus_load.png")
+plot_load_plus_count_plus_diversity_time(
+    raw_data, "tskit_sim_total_diversity_time_plus_load.tiff")
 summarize_rust_vs_tskit_diversity_values(raw_data)
 raw_data = pandas.read_csv("tskit_unified_genomes_perf.txt", sep=" ")
 plot_count_plus_diversity_time(
     raw_data, "tskit_unified_genomes_total_diversity_time.png")
+plot_count_plus_diversity_time(
+    raw_data, "tskit_unified_genomes_total_diversity_time.tiff")
 plot_load_plus_count_plus_diversity_time(
     raw_data, "tskit_unified_genomes_total_diversity_time_plus_load.png")
+plot_load_plus_count_plus_diversity_time(
+    raw_data, "tskit_unified_genomes_total_diversity_time_plus_load.tiff")
 summarize_rust_vs_tskit_diversity_values(raw_data)
