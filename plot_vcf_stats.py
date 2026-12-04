@@ -86,7 +86,7 @@ program_colors = dict(zip(
 ))
 
 
-def plot_time(raw_data, include_cond, bin, bin_name, ofile, *, log_x=False):
+def plot_time(raw_data, include_cond, bin, bin_name, output_name, *, log_x=False):
     sub = raw_data.filter(
         include_cond
     ).join(
@@ -130,9 +130,12 @@ def plot_time(raw_data, include_cond, bin, bin_name, ofile, *, log_x=False):
     sns_plot.xaxis.set_major_locator(FixedLocator(list(map(float, ticks))))
     sns_plot.xaxis.set_major_formatter(FixedFormatter(ticks))
     sns_plot.xaxis.set_minor_locator(plt.NullLocator())
-    plt.savefig(ofile)
+    plt.savefig(output_name)
+    plt.savefig(f"{output_name}.png", dpi=300)
+    plt.savefig(f"{output_name}.tiff", dpi=300)
+
     plt.clf()
 
-    plot_time(df, pl.col("program").str.ends_with("_parallel").not_(), "total", "Total", "vcf_stats_single.png")
-    plot_time(df, pl.col("program").str.ends_with("_parallel"), "total", "Total", "vcf_stats_parallel.png")
-    plot_time(df, pl.col("time_compute_sec").is_not_null(), "compute", "Compute", "vcf_stats_compute.png")
+plot_time(df, pl.col("program").str.ends_with("_parallel").not_(), "total", "Total", "vcf_stats_single")
+plot_time(df, pl.col("program").str.ends_with("_parallel"), "total", "Total", "vcf_stats_parallel")
+plot_time(df, pl.col("time_compute_sec").is_not_null(), "compute", "Compute", "vcf_stats_compute")
